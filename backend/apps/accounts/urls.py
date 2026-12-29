@@ -9,6 +9,8 @@ from .views import (
     MeSessionRevokeView,
     MeSessionsListView,
     MeView,
+    PasswordResetConfirmView,
+    PasswordResetRequestView,
     RefreshView,
     RegisterView,
 )
@@ -18,6 +20,16 @@ urlpatterns = [
     path("auth/login", LoginView.as_view(), name="auth-login"),
     path("auth/refresh", RefreshView.as_view(), name="auth-refresh"),
     path("auth/logout", LogoutView.as_view(), name="auth-logout"),
+    path(
+        "auth/password-reset/request",
+        PasswordResetRequestView.as_view(),
+        name="auth-password-reset-request",
+    ),
+    path(
+        "auth/password-reset/confirm",
+        PasswordResetConfirmView.as_view(),
+        name="auth-password-reset-confirm",
+    ),
     path("me", MeView.as_view(), name="me"),
     path("me/sessions", MeSessionsListView.as_view(), name="me-sessions"),
     path("me/sessions/<uuid:session_id>", MeSessionRevokeView.as_view(), name="me-session-revoke"),

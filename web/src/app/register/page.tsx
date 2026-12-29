@@ -122,8 +122,16 @@ export default function RegisterPage() {
                 className="mt-0.5 rounded border-stone-300 text-brand-700 focus:ring-brand-600"
               />
               <span>
-                I accept the Privacy Notice and consent to storing my account details to build private
-                family trees (aligned with India DPDP Act 2023). I can export or delete my account anytime.
+                I accept the{" "}
+                <Link href="/privacy" className="font-semibold text-brand-700 hover:underline">
+                  Privacy Notice
+                </Link>{" "}
+                and{" "}
+                <Link href="/terms" className="font-semibold text-brand-700 hover:underline">
+                  Terms
+                </Link>{" "}
+                and consent to storing my account details to build private family trees (aligned with
+                India DPDP Act 2023). I can export or delete my account anytime.
               </span>
             </label>
 

@@ -1,6 +1,12 @@
 from django.conf import settings
 from django.contrib.auth import authenticate
+from django.contrib.auth.password_validation import validate_password
+from django.contrib.auth.tokens import default_token_generator
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.core.mail import send_mail
 from django.utils import timezone
+from django.utils.encoding import force_bytes, force_str
+from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from rest_framework import generics, status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -214,3 +220,89 @@ class MeDeleteAccountView(APIView):
         resp = Response({"status": "account_erased_and_anonymized"})
         clear_auth_cookies(resp)
         return resp
+
+
+class PasswordResetRequestView(APIView):
+    """Always returns generic 200 OK to prevent email enumeration attacks."""
+
+    permission_classes = [AllowAny]
+    authentication_classes = []
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth"
+
+    def post(self, request):
+        email = str(request.data.get("email", "")).lower().strip()
+        user = User.objects.filter(email=email, is_active=True, is_anonymized=False).first()
+        if user:
+            uid = urlsafe_base64_encode(force_bytes(user.pk))
+            token = default_token_generator.make_token(user)
+            send_mail(
+                subject="FAMILY TREE BRANCH — Password Reset",
+                message=(
+                    f"Use these values to reset your password:\n\n"
+                    f"uid: {uid}\ntoken: {token}\n\n"
+                    f"If you did not request this, ignore this email."
+                ),
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                recipient_list=[user.email],
+                fail_silently=True,
+            )
+            log_audit_event(
+                action="auth.password_reset_requested",
+                target_type="User",
+                target_id=user.id,
+                actor=user,
+                request=request,
+            )
+        return Response(
+            {
+                "status": "ok",
+                "message": "If an account exists for that email, reset instructions were sent.",
+            }
+        )
+
+
+class PasswordResetConfirmView(APIView):
+    permission_classes = [AllowAny]
+    authentication_classes = []
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth"
+
+    def post(self, request):
+        uid_raw = str(request.data.get("uid", "")).strip()
+        token = str(request.data.get("token", "")).strip()
+        new_password = str(request.data.get("new_password", ""))
+        try:
+            user_id = force_str(urlsafe_base64_decode(uid_raw))
+            user = User.objects.get(pk=user_id, is_active=True, is_anonymized=False)
+        except Exception:
+            return Response(
+                {"error": {"code": "INVALID_RESET", "message": "Invalid reset link or token."}},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if not default_token_generator.check_token(user, token):
+            return Response(
+                {"error": {"code": "INVALID_RESET", "message": "Reset token is invalid or expired."}},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        try:
+            validate_password(new_password, user=user)
+        except DjangoValidationError as exc:
+            return Response(
+                {"error": {"code": "WEAK_PASSWORD", "message": " ".join(exc.messages)}},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        user.set_password(new_password)
+        user.save(update_fields=["password", "updated_at"])
+        # Revoke all existing sessions after a password reset
+        UserSession.objects.filter(user=user, revoked_at__isnull=True).update(
+            revoked_at=timezone.now()
+        )
+        log_audit_event(
+            action="auth.password_reset_completed",
+            target_type="User",
+            target_id=user.id,
+            actor=user,
+            request=request,
+        )
+        return Response({"status": "password_reset_complete"})

@@ -279,3 +279,47 @@ def test_invitations_ai_human_approval_export_and_erasure():
     assert erased_user.is_anonymized is True
     assert erased_user.is_active is False
     assert Relationship.objects.filter(family_id=fam_id).count() == 0
+
+
+@pytest.mark.django_db
+def test_password_reset_flow_revokes_existing_sessions():
+    import re
+
+    from django.core import mail
+
+    client = APIClient()
+    reg = _register(client, "reset_user@example.com", "Reset User")
+    old_refresh = reg["refresh"]
+
+    # Non-existent email returns generic 200 (no enumeration)
+    unknown = client.post(
+        "/api/v1/auth/password-reset/request", {"email": "nobody@example.com"}, format="json"
+    )
+    assert unknown.status_code == 200
+    assert len(mail.outbox) == 0
+
+    req = client.post(
+        "/api/v1/auth/password-reset/request", {"email": "reset_user@example.com"}, format="json"
+    )
+    assert req.status_code == 200
+    assert len(mail.outbox) == 1
+    body = mail.outbox[0].body
+    uid = re.search(r"uid:\s*(\S+)", body).group(1)
+    token = re.search(r"token:\s*(\S+)", body).group(1)
+
+    confirm = client.post(
+        "/api/v1/auth/password-reset/confirm",
+        {"uid": uid, "token": token, "new_password": "BrandNewStrongPass!987"},
+        format="json",
+    )
+    assert confirm.status_code == 200
+
+    # Old refresh token MUST be revoked after password reset
+    assert client.post("/api/v1/auth/refresh", {"refresh": old_refresh}, format="json").status_code == 401
+    # New password works
+    login_ok = client.post(
+        "/api/v1/auth/login",
+        {"email": "reset_user@example.com", "password": "BrandNewStrongPass!987"},
+        format="json",
+    )
+    assert login_ok.status_code == 200

@@ -4,6 +4,18 @@ All notable changes to **FAMILY TREE BRANCH** will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Semantic Versioning.
 
+## [1.0.0-rc1] - 2026-12-29
+
+### Added
+- Added DPDP Act 2023-aligned **Privacy Policy & Notice** (`/privacy`) and **Terms of Service** (`/terms`) pages linked from the landing footer and registration consent checkbox.
+- Implemented real **Password Reset** flow (`/api/v1/auth/password-reset/request` & `/confirm` with generic anti-enumeration 200 OK, Django token validation, and full existing-session revocation on reset) + `/forgot-password` web page + `/login` link + `EMAIL_*` SMTP settings template.
+- Added automated test `test_password_reset_flow_revokes_existing_sessions`.
+- Added Playwright E2E smoke test spec (`web/e2e/smoke.spec.ts`, `web/playwright.config.ts`) — excluded from `tsconfig.json` until `@playwright/test` is installed.
+- Added `http://localhost:3001` and `http://127.0.0.1:3001` to dev CORS/CSRF allowlist in `backend/config/settings/dev.py`.
+
+### Verified
+- `scripts\check-all.ps1`: `0 issues`, `No changes detected`, **`11 passed in 4.34s`**, `ruff: All checks passed!`, `tsc: 0 errors`, `next build: 15/15 routes compiled in 8.7s`.
+
 ## [0.9.0-launch-ready] - 2026-12-29
 
 ### Added

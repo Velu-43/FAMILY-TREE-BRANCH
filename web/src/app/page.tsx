@@ -196,7 +196,16 @@ export default function LandingPage() {
       </section>
 
       <footer className="border-t border-stone-200 bg-white py-8 text-center text-xs text-stone-500">
-        FAMILY TREE BRANCH · Privacy-first genealogy platform · Do not upload government IDs (Aadhaar, PAN, Passport).
+        <p>FAMILY TREE BRANCH · Privacy-first genealogy platform · Do not upload government IDs (Aadhaar, PAN, Passport).</p>
+        <div className="mt-2 flex items-center justify-center gap-4">
+          <Link href="/privacy" className="font-medium text-stone-600 hover:text-brand-700 hover:underline">
+            Privacy Policy &amp; DPDP Notice
+          </Link>
+          <span>·</span>
+          <Link href="/terms" className="font-medium text-stone-600 hover:text-brand-700 hover:underline">
+            Terms of Service
+          </Link>
+        </div>
       </footer>
     </div>
   );

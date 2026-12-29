@@ -2,7 +2,7 @@
 
 > An India-first, global family genealogy and connected family network platform.
 
-**Current Status:** `v0.9.0-launch-ready — Complete Monorepo, One-Click Windows Launch Scripts & Git Initialized`  
+**Current Status:** `v1.0.0-rc1 — All Locally Buildable Modules Complete & Verified (15 Web Routes · 11 Tests Passing · Git Clean)`  
 **Development Platform:** Windows Laptop · Google Antigravity  
 **Architecture Style:** Modular Monolith (`backend/` Django 5.2 + DRF · `web/` Next.js 15 · `mobile/` Flutter Android · `infra/` Docker Compose · `.github/workflows/ci.yml`)
 
