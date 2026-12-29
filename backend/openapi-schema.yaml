@@ -1,0 +1,2816 @@
+openapi: 3.0.3
+info:
+  title: FAMILY TREE BRANCH API
+  version: 0.2.0
+  description: India-first global genealogy and connected family network API.
+paths:
+  /api/v1/auth/login:
+    post:
+      operationId: api_v1_auth_login_create
+      tags:
+      - api
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/logout:
+    post:
+      operationId: api_v1_auth_logout_create
+      tags:
+      - api
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/refresh:
+    post:
+      operationId: api_v1_auth_refresh_create
+      tags:
+      - api
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/register:
+    post:
+      operationId: api_v1_auth_register_create
+      tags:
+      - api
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/families:
+    get:
+      operationId: api_v1_families_list
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - api
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedFamilyList'
+          description: ''
+    post:
+      operationId: api_v1_families_create
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Family'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Family'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Family'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Family'
+          description: ''
+  /api/v1/families/{family_id}:
+    get:
+      operationId: api_v1_families_retrieve
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Family'
+          description: ''
+    put:
+      operationId: api_v1_families_update
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Family'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Family'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Family'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Family'
+          description: ''
+    patch:
+      operationId: api_v1_families_partial_update
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedFamily'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedFamily'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedFamily'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Family'
+          description: ''
+    delete:
+      operationId: api_v1_families_destroy
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      responses:
+        '204':
+          description: No response body
+  /api/v1/families/{family_id}/ai-suggestions:
+    get:
+      operationId: api_v1_families_ai_suggestions_retrieve
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      responses:
+        '200':
+          description: No response body
+    post:
+      operationId: api_v1_families_ai_suggestions_create
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      responses:
+        '200':
+          description: No response body
+  /api/v1/families/{family_id}/ai-suggestions/{suggestion_id}/{decision}:
+    post:
+      operationId: api_v1_families_ai_suggestions_create_2
+      parameters:
+      - in: path
+        name: decision
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: suggestion_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      responses:
+        '200':
+          description: No response body
+  /api/v1/families/{family_id}/audit-logs:
+    get:
+      operationId: api_v1_families_audit_logs_list
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - api
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAuditLogList'
+          description: ''
+  /api/v1/families/{family_id}/branches:
+    get:
+      operationId: api_v1_families_branches_list
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - api
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedFamilyBranchList'
+          description: ''
+    post:
+      operationId: api_v1_families_branches_create
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FamilyBranch'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FamilyBranch'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FamilyBranch'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyBranch'
+          description: ''
+  /api/v1/families/{family_id}/connections:
+    get:
+      operationId: api_v1_families_connections_list
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - api
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedFamilyConnectionList'
+          description: ''
+    post:
+      operationId: api_v1_families_connections_create
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FamilyConnection'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FamilyConnection'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FamilyConnection'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyConnection'
+          description: ''
+  /api/v1/families/{family_id}/connections/{connection_id}/{decision}:
+    post:
+      operationId: api_v1_families_connections_create_2
+      parameters:
+      - in: path
+        name: connection_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: decision
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      responses:
+        '200':
+          description: No response body
+  /api/v1/families/{family_id}/dashboard-stats:
+    get:
+      operationId: api_v1_families_dashboard_stats_retrieve
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      responses:
+        '200':
+          description: No response body
+  /api/v1/families/{family_id}/events:
+    get:
+      operationId: api_v1_families_events_list
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - api
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedFamilyEventList'
+          description: ''
+    post:
+      operationId: api_v1_families_events_create
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FamilyEvent'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FamilyEvent'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FamilyEvent'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyEvent'
+          description: ''
+  /api/v1/families/{family_id}/events/{event_id}/rsvp:
+    post:
+      operationId: api_v1_families_events_rsvp_create
+      parameters:
+      - in: path
+        name: event_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      responses:
+        '200':
+          description: No response body
+  /api/v1/families/{family_id}/exports:
+    post:
+      operationId: api_v1_families_exports_create
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      responses:
+        '200':
+          description: No response body
+  /api/v1/families/{family_id}/invitations:
+    get:
+      operationId: api_v1_families_invitations_retrieve
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      responses:
+        '200':
+          description: No response body
+    post:
+      operationId: api_v1_families_invitations_create
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      responses:
+        '200':
+          description: No response body
+  /api/v1/families/{family_id}/invitations/{invitation_id}:
+    delete:
+      operationId: api_v1_families_invitations_destroy
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: invitation_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      responses:
+        '204':
+          description: No response body
+  /api/v1/families/{family_id}/media:
+    get:
+      operationId: api_v1_families_media_retrieve
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      responses:
+        '200':
+          description: No response body
+  /api/v1/families/{family_id}/members:
+    get:
+      operationId: api_v1_families_members_retrieve
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      responses:
+        '200':
+          description: No response body
+    post:
+      operationId: api_v1_families_members_create
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      responses:
+        '200':
+          description: No response body
+  /api/v1/families/{family_id}/members/{member_id}:
+    get:
+      operationId: api_v1_families_members_retrieve_2
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: member_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      responses:
+        '200':
+          description: No response body
+    patch:
+      operationId: api_v1_families_members_partial_update
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: member_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      responses:
+        '200':
+          description: No response body
+    delete:
+      operationId: api_v1_families_members_destroy
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: member_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      responses:
+        '204':
+          description: No response body
+  /api/v1/families/{family_id}/members/{member_id}/names:
+    get:
+      operationId: api_v1_families_members_names_list
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: member_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - api
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMemberNameList'
+          description: ''
+    post:
+      operationId: api_v1_families_members_names_create
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: member_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MemberName'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MemberName'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MemberName'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemberName'
+          description: ''
+  /api/v1/families/{family_id}/members/merge:
+    post:
+      operationId: api_v1_families_members_merge_create
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      responses:
+        '200':
+          description: No response body
+  /api/v1/families/{family_id}/memberships:
+    get:
+      operationId: api_v1_families_memberships_list
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - api
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedFamilyMembershipList'
+          description: ''
+  /api/v1/families/{family_id}/memberships/{membership_id}:
+    put:
+      operationId: api_v1_families_memberships_update
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: membership_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FamilyMembership'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FamilyMembership'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FamilyMembership'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyMembership'
+          description: ''
+    patch:
+      operationId: api_v1_families_memberships_partial_update
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: membership_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedFamilyMembership'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedFamilyMembership'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedFamilyMembership'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyMembership'
+          description: ''
+  /api/v1/families/{family_id}/relationship-path:
+    get:
+      operationId: api_v1_families_relationship_path_retrieve
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      responses:
+        '200':
+          description: No response body
+  /api/v1/families/{family_id}/relationships:
+    get:
+      operationId: api_v1_families_relationships_retrieve
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      responses:
+        '200':
+          description: No response body
+    post:
+      operationId: api_v1_families_relationships_create
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      responses:
+        '200':
+          description: No response body
+  /api/v1/families/{family_id}/relationships/{relationship_id}:
+    patch:
+      operationId: api_v1_families_relationships_partial_update
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: relationship_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      responses:
+        '200':
+          description: No response body
+    delete:
+      operationId: api_v1_families_relationships_destroy
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: relationship_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      responses:
+        '204':
+          description: No response body
+  /api/v1/families/{family_id}/relationships/{relationship_id}/evidence:
+    get:
+      operationId: api_v1_families_relationships_evidence_list
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: path
+        name: relationship_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedRelationshipEvidenceList'
+          description: ''
+    post:
+      operationId: api_v1_families_relationships_evidence_create
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: relationship_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RelationshipEvidence'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RelationshipEvidence'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RelationshipEvidence'
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RelationshipEvidence'
+          description: ''
+  /api/v1/families/{family_id}/relationships/{relationship_id}/history:
+    get:
+      operationId: api_v1_families_relationships_history_list
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: path
+        name: relationship_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedRelationshipHistoryList'
+          description: ''
+  /api/v1/families/{family_id}/reports:
+    get:
+      operationId: api_v1_families_reports_list
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - api
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedReportList'
+          description: ''
+  /api/v1/families/{family_id}/stories:
+    get:
+      operationId: api_v1_families_stories_list
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - api
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedFamilyStoryList'
+          description: ''
+    post:
+      operationId: api_v1_families_stories_create
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FamilyStory'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FamilyStory'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FamilyStory'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyStory'
+          description: ''
+  /api/v1/families/{family_id}/tree:
+    get:
+      operationId: api_v1_families_tree_retrieve
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      responses:
+        '200':
+          description: No response body
+  /api/v1/families/{family_id}/verification-requests:
+    get:
+      operationId: api_v1_families_verification_requests_list
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - api
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedVerificationRequestList'
+          description: ''
+    post:
+      operationId: api_v1_families_verification_requests_create
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerificationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VerificationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VerificationRequest'
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VerificationRequest'
+          description: ''
+  /api/v1/families/{family_id}/verification-requests/{request_id}/review:
+    post:
+      operationId: api_v1_families_verification_requests_review_create
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: request_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      responses:
+        '200':
+          description: No response body
+  /api/v1/health/live:
+    get:
+      operationId: api_v1_health_live_retrieve
+      tags:
+      - api
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/health/ready:
+    get:
+      operationId: api_v1_health_ready_retrieve
+      tags:
+      - api
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/invitations/accept:
+    post:
+      operationId: api_v1_invitations_accept_create
+      tags:
+      - api
+      responses:
+        '200':
+          description: No response body
+  /api/v1/me:
+    get:
+      operationId: api_v1_me_retrieve
+      tags:
+      - api
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+    put:
+      operationId: api_v1_me_update
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/User'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/User'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/User'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+    patch:
+      operationId: api_v1_me_partial_update
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedUser'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedUser'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedUser'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+  /api/v1/me/consents:
+    get:
+      operationId: api_v1_me_consents_list
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - api
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedConsentRecordList'
+          description: ''
+    post:
+      operationId: api_v1_me_consents_create
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsentRecord'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ConsentRecord'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ConsentRecord'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentRecord'
+          description: ''
+  /api/v1/me/data-export:
+    post:
+      operationId: api_v1_me_data_export_create
+      tags:
+      - api
+      responses:
+        '200':
+          description: No response body
+  /api/v1/me/delete-account:
+    post:
+      operationId: api_v1_me_delete_account_create
+      tags:
+      - api
+      responses:
+        '200':
+          description: No response body
+  /api/v1/me/sessions:
+    get:
+      operationId: api_v1_me_sessions_list
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - api
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedUserSessionList'
+          description: ''
+  /api/v1/me/sessions/{session_id}:
+    delete:
+      operationId: api_v1_me_sessions_destroy
+      parameters:
+      - in: path
+        name: session_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      responses:
+        '204':
+          description: No response body
+  /api/v1/media/{media_id}/complete:
+    post:
+      operationId: api_v1_media_complete_create
+      parameters:
+      - in: path
+        name: media_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      responses:
+        '200':
+          description: No response body
+  /api/v1/media/upload-request:
+    post:
+      operationId: api_v1_media_upload_request_create
+      description: Issues a short-lived presigned S3/MinIO PUT URL (quarantine prefix).
+      tags:
+      - api
+      responses:
+        '200':
+          description: No response body
+  /api/v1/notifications:
+    get:
+      operationId: api_v1_notifications_list
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - api
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedNotificationList'
+          description: ''
+  /api/v1/notifications/{notification_id}/read:
+    post:
+      operationId: api_v1_notifications_read_create
+      parameters:
+      - in: path
+        name: notification_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      responses:
+        '200':
+          description: No response body
+  /api/v1/notifications/read-all:
+    post:
+      operationId: api_v1_notifications_read_all_create
+      tags:
+      - api
+      responses:
+        '200':
+          description: No response body
+  /api/v1/places:
+    get:
+      operationId: api_v1_places_list
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - api
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPlaceList'
+          description: ''
+    post:
+      operationId: api_v1_places_create
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Place'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Place'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Place'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Place'
+          description: ''
+  /api/v1/public/search:
+    get:
+      operationId: api_v1_public_search_retrieve
+      description: 'Strict allowlist public search: NEVER exposes living members or
+        minors.'
+      tags:
+      - api
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/reports:
+    post:
+      operationId: api_v1_reports_create
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Report'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Report'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Report'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+          description: ''
+components:
+  schemas:
+    AuditLog:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        actor_user:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        actor_email:
+          type: string
+          readOnly: true
+        family_id:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        action:
+          type: string
+          readOnly: true
+        target_type:
+          type: string
+          readOnly: true
+        target_id:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        metadata:
+          readOnly: true
+        ip_address:
+          type: string
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - action
+      - actor_email
+      - actor_user
+      - created_at
+      - family_id
+      - id
+      - ip_address
+      - metadata
+      - target_id
+      - target_type
+    ConsentRecord:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        member_id:
+          type: string
+          format: uuid
+          nullable: true
+        purpose_code:
+          type: string
+          maxLength: 64
+        granted:
+          type: boolean
+        policy_version:
+          type: string
+          maxLength: 20
+        recorded_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - granted
+      - id
+      - purpose_code
+      - recorded_at
+    EventTypeEnum:
+      enum:
+      - REUNION
+      - WEDDING
+      - MEMORIAL
+      - BIRTHDAY
+      - FESTIVAL
+      - OTHER
+      type: string
+      description: |-
+        * `REUNION` - Family Reunion
+        * `WEDDING` - Wedding
+        * `MEMORIAL` - Memorial / Anniversary
+        * `BIRTHDAY` - Birthday
+        * `FESTIVAL` - Festival Gathering
+        * `OTHER` - Other
+    Family:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 160
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        description:
+          type: string
+        origin_region:
+          type: string
+          maxLength: 160
+        visibility:
+          $ref: '#/components/schemas/VisibilityEnum'
+        owner_user:
+          type: string
+          format: uuid
+          readOnly: true
+        successor_user:
+          type: string
+          format: uuid
+          nullable: true
+        tree_version:
+          type: integer
+          readOnly: true
+        member_count:
+          type: integer
+          readOnly: true
+          default: 0
+        my_role:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - member_count
+      - my_role
+      - name
+      - owner_user
+      - slug
+      - tree_version
+      - updated_at
+    FamilyBranch:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        family:
+          type: string
+          format: uuid
+          readOnly: true
+        parent_branch:
+          type: string
+          format: uuid
+          nullable: true
+        name:
+          type: string
+          maxLength: 120
+        description:
+          type: string
+          maxLength: 255
+        color_token:
+          type: string
+          maxLength: 24
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - family
+      - id
+      - name
+    FamilyConnection:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        source_family:
+          type: string
+          format: uuid
+          readOnly: true
+        source_family_name:
+          type: string
+          readOnly: true
+        target_family:
+          type: string
+          format: uuid
+        target_family_name:
+          type: string
+          readOnly: true
+        bridge_member:
+          type: string
+          format: uuid
+          nullable: true
+        bridge_member_name:
+          type: string
+          readOnly: true
+        connection_type:
+          type: string
+          maxLength: 40
+        status:
+          allOf:
+          - $ref: '#/components/schemas/FamilyConnectionStatusEnum'
+          readOnly: true
+        note:
+          type: string
+          maxLength: 255
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - bridge_member_name
+      - created_at
+      - id
+      - source_family
+      - source_family_name
+      - status
+      - target_family
+      - target_family_name
+    FamilyConnectionStatusEnum:
+      enum:
+      - PENDING
+      - APPROVED
+      - REJECTED
+      type: string
+      description: |-
+        * `PENDING` - Pending Mutual Approval
+        * `APPROVED` - Approved
+        * `REJECTED` - Rejected
+    FamilyEvent:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        family:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+          maxLength: 200
+        event_type:
+          $ref: '#/components/schemas/EventTypeEnum'
+        description:
+          type: string
+        starts_at:
+          type: string
+          format: date-time
+        venue:
+          type: string
+          maxLength: 255
+        visibility:
+          type: string
+          maxLength: 24
+        going_count:
+          type: integer
+          readOnly: true
+          default: 0
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - family
+      - going_count
+      - id
+      - starts_at
+      - title
+    FamilyMembership:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        family:
+          type: string
+          format: uuid
+          readOnly: true
+        branch:
+          type: string
+          format: uuid
+          nullable: true
+        member:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        member_name:
+          type: string
+          readOnly: true
+        user:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        user_email:
+          type: string
+          readOnly: true
+        user_name:
+          type: string
+          readOnly: true
+        role_code:
+          type: string
+          readOnly: true
+        role_input:
+          type: string
+          writeOnly: true
+        status:
+          $ref: '#/components/schemas/FamilyMembershipStatusEnum'
+        visibility_in_family:
+          type: string
+          maxLength: 24
+        joined_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - family
+      - id
+      - joined_at
+      - member
+      - member_name
+      - role_code
+      - user
+      - user_email
+      - user_name
+    FamilyMembershipStatusEnum:
+      enum:
+      - PENDING
+      - ACTIVE
+      - REJECTED
+      - SUSPENDED
+      type: string
+      description: |-
+        * `PENDING` - Pending Approval
+        * `ACTIVE` - Active
+        * `REJECTED` - Rejected
+        * `SUSPENDED` - Suspended
+    FamilyStory:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        family:
+          type: string
+          format: uuid
+          readOnly: true
+        author_name:
+          type: string
+          readOnly: true
+          default: Unknown
+        title:
+          type: string
+          maxLength: 200
+        body_markdown:
+          type: string
+        lang_code:
+          type: string
+          maxLength: 12
+        era_year:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+        visibility:
+          type: string
+          maxLength: 24
+        status:
+          $ref: '#/components/schemas/FamilyStoryStatusEnum'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - author_name
+      - body_markdown
+      - created_at
+      - family
+      - id
+      - title
+      - updated_at
+    FamilyStoryStatusEnum:
+      enum:
+      - DRAFT
+      - PUBLISHED
+      type: string
+      description: |-
+        * `DRAFT` - Draft
+        * `PUBLISHED` - Published
+    MemberName:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        lang_code:
+          type: string
+          maxLength: 12
+        script_code:
+          type: string
+          maxLength: 16
+        name_type:
+          $ref: '#/components/schemas/NameTypeEnum'
+        full_name:
+          type: string
+          maxLength: 200
+        is_primary:
+          type: boolean
+      required:
+      - full_name
+      - id
+    NameTypeEnum:
+      enum:
+      - PRIMARY
+      - NATIVE_SCRIPT
+      - MAIDEN
+      - ALIAS
+      - TRANSLITERATION
+      type: string
+      description: |-
+        * `PRIMARY` - Primary
+        * `NATIVE_SCRIPT` - Native Script
+        * `MAIDEN` - Maiden Name
+        * `ALIAS` - Nickname / Alias
+        * `TRANSLITERATION` - Transliteration
+    Notification:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        family_id:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        notification_type:
+          type: string
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+        payload:
+          readOnly: true
+        read_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - family_id
+      - id
+      - notification_type
+      - payload
+      - read_at
+      - title
+    PaginatedAuditLogList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditLog'
+    PaginatedConsentRecordList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConsentRecord'
+    PaginatedFamilyBranchList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/FamilyBranch'
+    PaginatedFamilyConnectionList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/FamilyConnection'
+    PaginatedFamilyEventList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/FamilyEvent'
+    PaginatedFamilyList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Family'
+    PaginatedFamilyMembershipList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/FamilyMembership'
+    PaginatedFamilyStoryList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/FamilyStory'
+    PaginatedMemberNameList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/MemberName'
+    PaginatedNotificationList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notification'
+    PaginatedPlaceList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Place'
+    PaginatedRelationshipEvidenceList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/RelationshipEvidence'
+    PaginatedRelationshipHistoryList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/RelationshipHistory'
+    PaginatedReportList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Report'
+    PaginatedUserSessionList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserSession'
+    PaginatedVerificationRequestList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/VerificationRequest'
+    PatchedFamily:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 160
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        description:
+          type: string
+        origin_region:
+          type: string
+          maxLength: 160
+        visibility:
+          $ref: '#/components/schemas/VisibilityEnum'
+        owner_user:
+          type: string
+          format: uuid
+          readOnly: true
+        successor_user:
+          type: string
+          format: uuid
+          nullable: true
+        tree_version:
+          type: integer
+          readOnly: true
+        member_count:
+          type: integer
+          readOnly: true
+          default: 0
+        my_role:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedFamilyMembership:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        family:
+          type: string
+          format: uuid
+          readOnly: true
+        branch:
+          type: string
+          format: uuid
+          nullable: true
+        member:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        member_name:
+          type: string
+          readOnly: true
+        user:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        user_email:
+          type: string
+          readOnly: true
+        user_name:
+          type: string
+          readOnly: true
+        role_code:
+          type: string
+          readOnly: true
+        role_input:
+          type: string
+          writeOnly: true
+        status:
+          $ref: '#/components/schemas/FamilyMembershipStatusEnum'
+        visibility_in_family:
+          type: string
+          maxLength: 24
+        joined_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedUser:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+        phone:
+          type: string
+          nullable: true
+          maxLength: 20
+        full_name:
+          type: string
+          maxLength: 150
+        preferred_locale:
+          type: string
+          maxLength: 10
+        is_verified:
+          type: boolean
+          readOnly: true
+        is_anonymized:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+    Place:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        parent_place:
+          type: string
+          format: uuid
+          nullable: true
+        name:
+          type: string
+          maxLength: 160
+        local_name:
+          type: string
+          maxLength: 160
+        place_type:
+          $ref: '#/components/schemas/PlaceTypeEnum'
+        country_code:
+          type: string
+          maxLength: 8
+      required:
+      - id
+      - name
+    PlaceTypeEnum:
+      enum:
+      - VILLAGE
+      - TALUK
+      - DISTRICT
+      - STATE
+      - COUNTRY
+      type: string
+      description: |-
+        * `VILLAGE` - Village / Town
+        * `TALUK` - Taluk / Sub-district
+        * `DISTRICT` - District
+        * `STATE` - State / Province
+        * `COUNTRY` - Country
+    RelationshipEvidence:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        relationship:
+          type: string
+          format: uuid
+          readOnly: true
+        media:
+          type: string
+          format: uuid
+          nullable: true
+        source_type:
+          $ref: '#/components/schemas/SourceTypeEnum'
+        citation_text:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - relationship
+    RelationshipHistory:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        relationship:
+          type: string
+          format: uuid
+          readOnly: true
+        action:
+          type: string
+          readOnly: true
+        before_state:
+          readOnly: true
+        after_state:
+          readOnly: true
+        changed_by_email:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - action
+      - after_state
+      - before_state
+      - changed_by_email
+      - created_at
+      - id
+      - relationship
+    Report:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        family:
+          type: string
+          format: uuid
+          nullable: true
+        target_type:
+          type: string
+          maxLength: 40
+        target_id:
+          type: string
+          format: uuid
+        reason_code:
+          type: string
+          maxLength: 40
+        details:
+          type: string
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ReportStatusEnum'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - reason_code
+      - status
+      - target_id
+      - target_type
+    ReportStatusEnum:
+      enum:
+      - OPEN
+      - REVIEWED
+      - RESOLVED
+      type: string
+      description: |-
+        * `OPEN` - Open
+        * `REVIEWED` - Reviewed
+        * `RESOLVED` - Resolved
+    SourceTypeEnum:
+      enum:
+      - ORAL_HISTORY
+      - FAMILY_RECORD
+      - PHOTO
+      - CERTIFICATE
+      - PUBLIC_ARCHIVE
+      type: string
+      description: |-
+        * `ORAL_HISTORY` - Oral History / Elder Confirmation
+        * `FAMILY_RECORD` - Family Notebook / Horoscope / Record
+        * `PHOTO` - Photograph
+        * `CERTIFICATE` - Birth / Marriage Certificate (non-ID)
+        * `PUBLIC_ARCHIVE` - Public Archive
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+        phone:
+          type: string
+          nullable: true
+          maxLength: 20
+        full_name:
+          type: string
+          maxLength: 150
+        preferred_locale:
+          type: string
+          maxLength: 10
+        is_verified:
+          type: boolean
+          readOnly: true
+        is_anonymized:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - email
+      - full_name
+      - id
+      - is_anonymized
+      - is_verified
+    UserSession:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        device_label:
+          type: string
+          readOnly: true
+        expires_at:
+          type: string
+          format: date-time
+          readOnly: true
+        revoked_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        is_valid:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - device_label
+      - expires_at
+      - id
+      - is_valid
+      - revoked_at
+    VerificationRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        family:
+          type: string
+          format: uuid
+          readOnly: true
+        target_member:
+          type: string
+          format: uuid
+          nullable: true
+        relationship:
+          type: string
+          format: uuid
+          nullable: true
+        request_type:
+          type: string
+          maxLength: 40
+        reason:
+          type: string
+        status:
+          allOf:
+          - $ref: '#/components/schemas/VerificationRequestStatusEnum'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - family
+      - id
+      - status
+    VerificationRequestStatusEnum:
+      enum:
+      - PENDING
+      - APPROVED
+      - REJECTED
+      type: string
+      description: |-
+        * `PENDING` - Pending
+        * `APPROVED` - Approved
+        * `REJECTED` - Rejected
+    VisibilityEnum:
+      enum:
+      - PRIVATE
+      - CONNECTED
+      - PUBLIC_DECEASED
+      type: string
+      description: |-
+        * `PRIVATE` - Private (Invite Only)
+        * `CONNECTED` - Connected Families
+        * `PUBLIC_DECEASED` - Public Deceased Ancestors Only

@@ -1,0 +1,118 @@
+# Changelog
+
+All notable changes to **FAMILY TREE BRANCH** will be documented in this file.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Semantic Versioning.
+
+## [0.9.0-launch-ready] - 2026-12-29
+
+### Added
+- Added one-click Windows PowerShell scripts: `scripts/start-dev.ps1` (migrates, seeds demo data, launches Django + Next.js) and `scripts/check-all.ps1` (runs system check, migration drift check, `pytest`, `ruff`, `tsc --noEmit`, and `next build`).
+- Added Flutter `register_screen.dart` (6 languages + DPDP privacy consent) wired into `router.dart` and `login_screen.dart`.
+- Initialized Git repository with verified `.gitignore` excluding secrets, `.venv/`, `node_modules/`, `.next/`, and SQLite files.
+
+## [0.8.0-regional-i18n-and-verification] - 2026-12-29
+
+### Added
+- Expanded multilingual support to **6 languages**: English (`en`), Tamil (`ta`), Hindi (`hi`), Telugu (`te`), Malayalam (`ml`), and Kannada (`kn`) across `web/src/lib/i18n.ts`, `Navbar.tsx`, `register/page.tsx`, and backend `RegisterSerializer`.
+- Added **Verification & Dispute Review Queue** UI in `web/src/components/FamilyAdminExtras.tsx` wired to `/families/{id}/verification-requests` and `/review` (`APPROVED` / `REJECTED`).
+
+### Verified
+- `backend\.venv\Scripts\pytest.exe backend\tests -c backend\pytest.ini`: `10 passed in 2.04s`.
+- `backend\.venv\Scripts\ruff.exe check backend\apps backend\config backend\tests`: `All checks passed!`.
+- `npm --prefix web run typecheck`: `0 errors`.
+- `npm --prefix web run build`: `Compiled successfully in 8.1s` (12/12 routes on Next.js `15.5.31`).
+
+## [0.7.0-multilingual-admin-print] - 2026-12-29
+
+### Added
+- Added **Hindi (`hi`)** translation pack alongside **English (`en`)** and **Tamil (`ta`)** in `web/src/lib/i18n.ts` and upgraded the navbar language selector to a clean 3-language dropdown (`EN` / `தமிழ்` / `हिन्दी`).
+- Built modular `FamilyAdminExtras` component (`web/src/components/FamilyAdminExtras.tsx`) inside Family Dashboard Admin tab:
+  - **Family Branches** list & creation UI (`POST /families/{id}/branches`).
+  - **Member Roles (RBAC)** management UI (`PATCH /families/{id}/memberships/{id}`).
+  - **Append-Only Audit Log Viewer** table (`GET /families/{id}/audit-logs`).
+- Added **Print Tree** button on `/families/[familyId]/tree` with dedicated `@media print` CSS hiding navigation/sidebars for clean heritage tree printing.
+
+### Verified
+- `npm --prefix web run typecheck`: `0 errors`.
+- `npm --prefix web run build`: `Compiled successfully in 4.6s` (12/12 routes on Next.js `15.5.31`).
+
+## [0.6.0-prod-hardening-and-smoke-test] - 2026-12-29
+
+### Added
+- Upgraded backend production setup to `gunicorn` + `whitenoise` (Django 5.2 `STORAGES` config + `SECURE_PROXY_SSL_HEADER`) in `backend/requirements.txt`, `backend/Dockerfile`, and `backend/config/settings/prod.py`.
+- Added full-stack production Docker Compose (`infra/docker-compose.prod.yml`) running PostgreSQL 16, Redis 7, Django (`gunicorn`), Celery worker, and Next.js web container.
+
+### Fixed
+- **Real bug caught by live HTTP smoke test:** `FamilyListCreateView` returned `member_count: 1` instead of `9` due to Django ORM JOIN filtering on `memberships__user=user`. Fixed in `backend/apps/families/views.py` with a separate grouped `Count("member_id", distinct=True)` lookup and added regression assertion in `test_seed_demo_family_command_and_public_tamil_search`.
+
+### Verified
+- Live HTTP WSGI smoke test against migrated + seeded DB (`127.0.0.1:8011`): `/health/live` `200`, Tamil & English public ancestor search `count=1`, living `Karthik` & minor `Aarav` blocked `count=0`, `/auth/login` `200`, `/families` `members=9`, `/tree` `nodes=7 edges=9`, `/ai-suggestions` `count=1 PENDING`.
+- `backend\.venv\Scripts\pytest.exe backend\tests -c backend\pytest.ini`: `10 passed in 2.24s`.
+- `backend\.venv\Scripts\ruff.exe check backend\apps backend\config backend\tests`: `All checks passed!`.
+
+## [0.5.0-docker-ci-mobile] - 2026-12-29
+
+### Added
+- Added non-root production `Dockerfile`s for `backend/` (Python 3.12-slim) and `web/` (multi-stage Node 22-alpine).
+- Added GitHub Actions CI workflow (`.github/workflows/ci.yml`) running `ruff`, `manage.py check`, migration drift check, `pytest` against a live **PostgreSQL 16** service container, and Next.js `typecheck` + `build`.
+- Scaffolded Flutter Android application (`mobile/`) with Riverpod, `go_router`, `dio` auto-refresh interceptor, `flutter_secure_storage` (Android Keystore-backed EncryptedSharedPreferences), login, dashboard, and `InteractiveViewer` bounded tree screen + `mobile/README.md`.
+
+### Verification Note
+- Backend (`pytest`, `ruff`) and web (`typecheck`, `build`) verified in previous milestone `v0.4.0` (no changes made to Python or TS source files in this milestone).
+- Flutter Android app is NOT compiled/analyzed locally because Flutter SDK is not installed on this Windows machine yet.
+
+## [0.4.0-archive-notifications-demo] - 2026-12-29
+
+### Added
+- Created idempotent `seed_demo_family` management command (`apps/core/management/commands/seed_demo_family.py`, guarded against `DEBUG=False`) seeding a realistic 3-generation Indian family (*Ramanathan Ancestral Family — Madurai*) with Tamil/English names, public deceased grandparents, living private members, a protected minor, story, reunion event, notification, and 1 intentional `PENDING` duplicate suggestion.
+- Built **Media Archive Page** (`/families/[familyId]/archive`) with presigned S3/MinIO upload flow, MIME/size validation, status/EXIF badges, and explicit Aadhaar/PAN/Passport guardrail warning.
+- Built **Notifications Inbox Page** (`/notifications`) and added header bell icon in `Navbar.tsx` wired to live `/api/v1/notifications` endpoints.
+- Added automated test verifying `seed_demo_family` idempotency, Tamil+English public search, living/minor hiding, and `PENDING` AI suggestion creation.
+
+### Verified
+- `backend\.venv\Scripts\pytest.exe backend\tests -c backend\pytest.ini`: `10 passed in 3.39s`.
+- `backend\.venv\Scripts\ruff.exe check backend\apps backend\config backend\tests`: `All checks passed!`.
+- `npm --prefix web run typecheck`: `0 errors`.
+- `npm --prefix web run build`: `Compiled successfully` (12 routes on Next.js `15.5.31`).
+
+## [0.3.0-media-gedcom-network] - 2026-12-29
+
+### Added
+- Added Celery media processing pipeline (`apps/media_archive/tasks.py`): magic-byte MIME verification, full EXIF/GPS metadata stripping via Pillow re-encoding, and 480px JPEG thumbnail generation.
+- Wired `process_uploaded_media.delay(...)` into `MediaCompleteView` when S3 credentials are configured.
+- Implemented safe GEDCOM 5.5.1 import engine (`apps/governance/gedcom_import.py`) with dry-run preview (`/imports/preview`), duplicate warnings, cycle checks, and transactional commit (`/imports/commit`) defaulting all imported members to `FAMILY_ONLY`.
+- Built **Member Detail Page** (`/families/[familyId]/members/[memberId]`) supporting full profile editing, approximate date precision, calendar notes, living/minor privacy locks, soft delete, and multi-script alternate names (Tamil/Hindi/English/Maiden/Alias).
+- Built **Connected Family Networks Page** (`/families/[familyId]/network`) for proposing and mutually approving cross-family links.
+- Added GEDCOM dry-run preview & commit UI in Family Dashboard Admin tab, plus navigation links from member rows and the interactive tree inspector.
+- Added 3 new test suites (`backend/tests/test_media_gedcom_and_network.py`): EXIF/GPS stripping + magic-byte spoofing rejection, GEDCOM preview/commit, and cross-family mutual approval privacy boundary.
+
+### Verified
+- `backend\.venv\Scripts\pytest.exe backend\tests -c backend\pytest.ini`: `9 passed in 3.66s`.
+- `npm --prefix web run typecheck`: `0 errors`.
+- `npm --prefix web run build`: `Compiled successfully` (10 routes built on Next.js `15.5.31`).
+
+## [0.2.0-mvp-foundation] - 2026-12-29
+
+### Added
+- Created local infrastructure (`infra/docker-compose.yml`, `infra/.env.example`, `.gitignore`) for PostgreSQL 16, Redis 7, and MinIO.
+- Built Django 5.2 + DRF modular monolith backend across 13 domain apps (`core`, `audit`, `accounts`, `roles`, `families`, `members`, `relationships`, `invitations`, `content`, `media_archive`, `notifications`, `governance`, `ai_assist`).
+- Implemented UUID models, soft deletes, Argon2id hashing, rotating refresh tokens with reuse-detection revocation, DPDP consent/export/erasure, centralized `VisibilityPolicyService`, minor/living `PUBLIC` DB check constraints, cycle prevention, bounded tree viewport API, shortest relationship path finder, invitation token hashing, JSON & GEDCOM 5.5.1 exports, presigned S3 upload endpoint, and human-approved AI duplicate scanner.
+- Generated initial Django migrations for all 12 model apps (`manage.py check` passed with 0 issues).
+- Built Next.js 15 + React 19 + TypeScript + Tailwind CSS web application with English/Tamil switcher, landing page + public deceased search, auth, dashboard, family workspace (overview, members, stories, events, admin/invites/exports/AI review), interactive React Flow family tree canvas, and DPDP privacy settings.
+
+### Fixed
+- Fixed refresh-token reuse revocation rollback bug in `apps/accounts/services.py` caught by `test_auth_refresh_rotation_and_reuse_detection` (revocation + security audit log now commit before raising `ValueError`).
+- Migrated `CheckConstraint(check=...)` to `CheckConstraint(condition=...)` for Django 6.0 compatibility (0 warnings).
+
+### Verified
+- `backend\.venv\Scripts\pytest.exe backend\tests -c backend\pytest.ini`: `6 passed in 2.12s`.
+- `backend\.venv\Scripts\ruff.exe check backend\apps backend\config`: `All checks passed!`.
+
+## [0.1.0-architecture] - 2026-12-29
+
+### Added
+- Completed initial Windows workspace and toolchain inspection (`Git 2.56.1`, `Python 3.13.5`, `Node v26.15.1`, `npm 11.21.3`, `Docker 29.10.2`; noted `Flutter`, `pnpm`, native `psql`, and `redis-server` are not installed).
+- Created complete Phase 0 architecture and planning documentation under `docs/`, plus `README.md` and `CHANGELOG.md`.
+- Defined full SRS including missing/India-specific requirements, modular monolith architecture, PostgreSQL schema + ER diagram, REST API modules, security/privacy/scalability risk register, and phased roadmap.
+- No application code written yet — awaiting user approval on architecture and open decisions.
