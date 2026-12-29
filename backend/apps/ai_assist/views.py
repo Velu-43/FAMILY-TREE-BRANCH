@@ -2,6 +2,7 @@ from decimal import Decimal
 from difflib import SequenceMatcher
 
 from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import OpenApiTypes, extend_schema
 from rest_framework import serializers
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
@@ -82,6 +83,7 @@ def scan_family_duplicates(family_id) -> list[AISuggestion]:
 
 
 class AISuggestionListView(APIView):
+    @extend_schema(responses={200: AISuggestionSerializer(many=True)}, tags=["AI Suggestions"])
     def get(self, request, family_id):
         if not has_family_permission(request.user, family_id, "ai.review"):
             raise PermissionDenied("Only admins can review AI suggestions.")
@@ -90,6 +92,12 @@ class AISuggestionListView(APIView):
         )
         return Response(AISuggestionSerializer(qs, many=True).data)
 
+    @extend_schema(
+        operation_id="families_ai_suggestions_scan",
+        request=OpenApiTypes.NONE,
+        responses={200: OpenApiTypes.OBJECT},
+        tags=["AI Suggestions"],
+    )
     def post(self, request, family_id):
         if not has_family_permission(request.user, family_id, "ai.review"):
             raise PermissionDenied("Only admins can run duplicate scans.")
@@ -98,6 +106,12 @@ class AISuggestionListView(APIView):
 
 
 class AISuggestionDecisionView(APIView):
+    @extend_schema(
+        operation_id="families_ai_suggestions_decision",
+        request=OpenApiTypes.NONE,
+        responses={200: AISuggestionSerializer},
+        tags=["AI Suggestions"],
+    )
     def post(self, request, family_id, suggestion_id, decision):
         if not has_family_permission(request.user, family_id, "ai.review"):
             raise PermissionDenied("Only admins can approve or dismiss AI suggestions.")

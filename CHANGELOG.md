@@ -4,6 +4,16 @@ All notable changes to **FAMILY TREE BRANCH** will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Semantic Versioning.
 
+## [1.0.1-openapi-polish] - 2026-12-29
+
+### Changed
+- Added `@extend_schema` annotations and explicit unique `operation_id`s across `accounts`, `core`, `families`, `members`, and `ai_assist` views.
+- Regenerated `backend/openapi-schema.yaml` with **0 `operationId` collisions**.
+
+### Verified
+- `backend\.venv\Scripts\pytest.exe backend\tests -c backend\pytest.ini`: `11 passed in 2.19s`.
+- `backend\.venv\Scripts\ruff.exe check backend\apps backend\config backend\tests`: `All checks passed!`.
+
 ## [1.0.0-rc1] - 2026-12-29
 
 ### Added

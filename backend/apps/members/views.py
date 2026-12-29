@@ -1,6 +1,7 @@
 from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import OpenApiTypes, extend_schema
 from rest_framework import generics, status
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import AllowAny
@@ -38,6 +39,11 @@ class PlaceListCreateView(generics.ListCreateAPIView):
 
 
 class FamilyMemberListCreateView(APIView):
+    @extend_schema(
+        operation_id="families_members_list",
+        responses={200: OpenApiTypes.OBJECT},
+        tags=["Members"],
+    )
     def get(self, request, family_id):
         if not get_active_membership(request.user, family_id):
             raise PermissionDenied("Not a member of this family.")
@@ -78,6 +84,7 @@ class FamilyMemberListCreateView(APIView):
                 )
         return Response({"count": len(results), "results": results})
 
+    @extend_schema(request=MemberSerializer, responses={201: MemberSerializer}, tags=["Members"])
     @transaction.atomic
     def post(self, request, family_id):
         if not has_family_permission(request.user, family_id, "member.create"):
@@ -120,6 +127,11 @@ class FamilyMemberDetailView(APIView):
             Member.objects.select_related("native_place").prefetch_related("names"), id=member_id
         )
 
+    @extend_schema(
+        operation_id="families_members_retrieve",
+        responses={200: MemberSerializer},
+        tags=["Members"],
+    )
     def get(self, request, family_id, member_id):
         member = self._get_member(family_id, member_id)
         if not VisibilityPolicyService.can_view_member(request.user, member, family_id):
@@ -215,6 +227,7 @@ class PublicDeceasedSearchView(APIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "public_search"
 
+    @extend_schema(responses={200: PublicDeceasedMemberSerializer(many=True)}, tags=["Public Search"])
     def get(self, request):
         q = normalize_search_text(request.query_params.get("q", ""))
         if len(q) < 2:

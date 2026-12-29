@@ -1,6 +1,7 @@
 from django.db import transaction
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import OpenApiTypes, extend_schema
 from rest_framework import generics, status
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
@@ -282,6 +283,12 @@ class FamilyConnectionListCreateView(generics.ListCreateAPIView):
 
 
 class FamilyConnectionDecisionView(APIView):
+    @extend_schema(
+        operation_id="families_connections_decision",
+        request=OpenApiTypes.NONE,
+        responses={200: FamilyConnectionSerializer},
+        tags=["Families"],
+    )
     def post(self, request, family_id, connection_id, decision):
         conn = get_object_or_404(FamilyConnection, id=connection_id, target_family_id=family_id)
         if not has_family_permission(request.user, family_id, "connection.manage"):

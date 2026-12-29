@@ -7,6 +7,7 @@ from django.core.mail import send_mail
 from django.utils import timezone
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
+from drf_spectacular.utils import OpenApiTypes, extend_schema
 from rest_framework import generics, status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -39,6 +40,7 @@ class RegisterView(APIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "auth"
 
+    @extend_schema(request=RegisterSerializer, responses={201: UserSerializer}, tags=["Auth"])
     def post(self, request):
         serializer = RegisterSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -76,6 +78,7 @@ class LoginView(APIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "auth"
 
+    @extend_schema(request=LoginSerializer, responses={200: UserSerializer}, tags=["Auth"])
     def post(self, request):
         serializer = LoginSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -105,6 +108,7 @@ class RefreshView(APIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "auth"
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses={200: OpenApiTypes.OBJECT}, tags=["Auth"])
     def post(self, request):
         raw_refresh = request.data.get("refresh") or request.COOKIES.get(settings.AUTH_COOKIE_REFRESH)
         if not raw_refresh:
@@ -129,6 +133,7 @@ class RefreshView(APIView):
 class LogoutView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses={200: OpenApiTypes.OBJECT}, tags=["Auth"])
     def post(self, request):
         raw_refresh = request.data.get("refresh") or request.COOKIES.get(settings.AUTH_COOKIE_REFRESH)
         if raw_refresh:
@@ -230,6 +235,7 @@ class PasswordResetRequestView(APIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "auth"
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses={200: OpenApiTypes.OBJECT}, tags=["Auth"])
     def post(self, request):
         email = str(request.data.get("email", "")).lower().strip()
         user = User.objects.filter(email=email, is_active=True, is_anonymized=False).first()
@@ -268,6 +274,7 @@ class PasswordResetConfirmView(APIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "auth"
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses={200: OpenApiTypes.OBJECT}, tags=["Auth"])
     def post(self, request):
         uid_raw = str(request.data.get("uid", "")).strip()
         token = str(request.data.get("token", "")).strip()

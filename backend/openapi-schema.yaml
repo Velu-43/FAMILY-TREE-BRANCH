@@ -8,42 +8,172 @@ paths:
     post:
       operationId: api_v1_auth_login_create
       tags:
-      - api
+      - Auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Login'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Login'
+        required: true
       security:
       - {}
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
   /api/v1/auth/logout:
     post:
       operationId: api_v1_auth_logout_create
       tags:
-      - api
+      - Auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - BearerOrCookieJWT: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/auth/password-reset/confirm:
+    post:
+      operationId: api_v1_auth_password_reset_confirm_create
+      tags:
+      - Auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
       security:
       - {}
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/auth/password-reset/request:
+    post:
+      operationId: api_v1_auth_password_reset_request_create
+      description: Always returns generic 200 OK to prevent email enumeration attacks.
+      tags:
+      - Auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/v1/auth/refresh:
     post:
       operationId: api_v1_auth_refresh_create
       tags:
-      - api
+      - Auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
       security:
       - {}
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/v1/auth/register:
     post:
       operationId: api_v1_auth_register_create
       tags:
-      - api
+      - Auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Register'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Register'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Register'
+        required: true
       security:
       - {}
       responses:
-        '200':
-          description: No response body
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
   /api/v1/families:
     get:
       operationId: api_v1_families_list
@@ -62,6 +192,8 @@ paths:
           type: integer
       tags:
       - api
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
           content:
@@ -85,6 +217,8 @@ paths:
             schema:
               $ref: '#/components/schemas/Family'
         required: true
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '201':
           content:
@@ -104,6 +238,8 @@ paths:
         required: true
       tags:
       - api
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
           content:
@@ -134,6 +270,8 @@ paths:
             schema:
               $ref: '#/components/schemas/Family'
         required: true
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
           content:
@@ -163,6 +301,8 @@ paths:
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/PatchedFamily'
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
           content:
@@ -181,12 +321,14 @@ paths:
         required: true
       tags:
       - api
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '204':
           description: No response body
   /api/v1/families/{family_id}/ai-suggestions:
     get:
-      operationId: api_v1_families_ai_suggestions_retrieve
+      operationId: api_v1_families_ai_suggestions_list
       parameters:
       - in: path
         name: family_id
@@ -195,12 +337,20 @@ paths:
           format: uuid
         required: true
       tags:
-      - api
+      - AI Suggestions
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AISuggestion'
+          description: ''
     post:
-      operationId: api_v1_families_ai_suggestions_create
+      operationId: families_ai_suggestions_scan
       parameters:
       - in: path
         name: family_id
@@ -209,13 +359,20 @@ paths:
           format: uuid
         required: true
       tags:
-      - api
+      - AI Suggestions
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/v1/families/{family_id}/ai-suggestions/{suggestion_id}/{decision}:
     post:
-      operationId: api_v1_families_ai_suggestions_create_2
+      operationId: families_ai_suggestions_decision
       parameters:
       - in: path
         name: decision
@@ -235,10 +392,16 @@ paths:
           format: uuid
         required: true
       tags:
-      - api
+      - AI Suggestions
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AISuggestion'
+          description: ''
   /api/v1/families/{family_id}/audit-logs:
     get:
       operationId: api_v1_families_audit_logs_list
@@ -263,6 +426,8 @@ paths:
           type: integer
       tags:
       - api
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
           content:
@@ -294,6 +459,8 @@ paths:
           type: integer
       tags:
       - api
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
           content:
@@ -324,6 +491,8 @@ paths:
             schema:
               $ref: '#/components/schemas/FamilyBranch'
         required: true
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '201':
           content:
@@ -355,6 +524,8 @@ paths:
           type: integer
       tags:
       - api
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
           content:
@@ -385,6 +556,8 @@ paths:
             schema:
               $ref: '#/components/schemas/FamilyConnection'
         required: true
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '201':
           content:
@@ -394,7 +567,7 @@ paths:
           description: ''
   /api/v1/families/{family_id}/connections/{connection_id}/{decision}:
     post:
-      operationId: api_v1_families_connections_create_2
+      operationId: families_connections_decision
       parameters:
       - in: path
         name: connection_id
@@ -414,10 +587,16 @@ paths:
           format: uuid
         required: true
       tags:
-      - api
+      - Families
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyConnection'
+          description: ''
   /api/v1/families/{family_id}/dashboard-stats:
     get:
       operationId: api_v1_families_dashboard_stats_retrieve
@@ -430,6 +609,8 @@ paths:
         required: true
       tags:
       - api
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
           description: No response body
@@ -457,6 +638,8 @@ paths:
           type: integer
       tags:
       - api
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
           content:
@@ -487,6 +670,8 @@ paths:
             schema:
               $ref: '#/components/schemas/FamilyEvent'
         required: true
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '201':
           content:
@@ -512,6 +697,8 @@ paths:
         required: true
       tags:
       - api
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
           description: No response body
@@ -527,6 +714,45 @@ paths:
         required: true
       tags:
       - api
+      security:
+      - BearerOrCookieJWT: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/families/{family_id}/imports/commit:
+    post:
+      operationId: api_v1_families_imports_commit_create
+      description: Commits a previously previewed GEDCOM batch inside a safe DB transaction.
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      security:
+      - BearerOrCookieJWT: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/families/{family_id}/imports/preview:
+    post:
+      operationId: api_v1_families_imports_preview_create
+      description: 'Dry-run GEDCOM import preview: parses individuals, relationships
+        & duplicate warnings.'
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
           description: No response body
@@ -542,6 +768,8 @@ paths:
         required: true
       tags:
       - api
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
           description: No response body
@@ -556,6 +784,8 @@ paths:
         required: true
       tags:
       - api
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
           description: No response body
@@ -577,6 +807,8 @@ paths:
         required: true
       tags:
       - api
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '204':
           description: No response body
@@ -592,12 +824,14 @@ paths:
         required: true
       tags:
       - api
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
           description: No response body
   /api/v1/families/{family_id}/members:
     get:
-      operationId: api_v1_families_members_retrieve
+      operationId: families_members_list
       parameters:
       - in: path
         name: family_id
@@ -606,10 +840,17 @@ paths:
           format: uuid
         required: true
       tags:
-      - api
+      - Members
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
     post:
       operationId: api_v1_families_members_create
       parameters:
@@ -620,13 +861,31 @@ paths:
           format: uuid
         required: true
       tags:
-      - api
+      - Members
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Member'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Member'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Member'
+        required: true
+      security:
+      - BearerOrCookieJWT: []
       responses:
-        '200':
-          description: No response body
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Member'
+          description: ''
   /api/v1/families/{family_id}/members/{member_id}:
     get:
-      operationId: api_v1_families_members_retrieve_2
+      operationId: families_members_retrieve
       parameters:
       - in: path
         name: family_id
@@ -641,10 +900,16 @@ paths:
           format: uuid
         required: true
       tags:
-      - api
+      - Members
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Member'
+          description: ''
     patch:
       operationId: api_v1_families_members_partial_update
       parameters:
@@ -662,6 +927,8 @@ paths:
         required: true
       tags:
       - api
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
           description: No response body
@@ -682,6 +949,8 @@ paths:
         required: true
       tags:
       - api
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '204':
           description: No response body
@@ -715,6 +984,8 @@ paths:
           type: integer
       tags:
       - api
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
           content:
@@ -751,6 +1022,8 @@ paths:
             schema:
               $ref: '#/components/schemas/MemberName'
         required: true
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '201':
           content:
@@ -770,6 +1043,8 @@ paths:
         required: true
       tags:
       - api
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
           description: No response body
@@ -797,6 +1072,8 @@ paths:
           type: integer
       tags:
       - api
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
           content:
@@ -833,6 +1110,8 @@ paths:
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/FamilyMembership'
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
           content:
@@ -868,6 +1147,8 @@ paths:
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/PatchedFamilyMembership'
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
           content:
@@ -887,6 +1168,8 @@ paths:
         required: true
       tags:
       - api
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
           description: No response body
@@ -902,6 +1185,8 @@ paths:
         required: true
       tags:
       - api
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
           description: No response body
@@ -916,6 +1201,8 @@ paths:
         required: true
       tags:
       - api
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
           description: No response body
@@ -937,6 +1224,8 @@ paths:
         required: true
       tags:
       - api
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
           description: No response body
@@ -957,6 +1246,8 @@ paths:
         required: true
       tags:
       - api
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '204':
           description: No response body
@@ -990,6 +1281,8 @@ paths:
         required: true
       tags:
       - api
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
           content:
@@ -1025,6 +1318,8 @@ paths:
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/RelationshipEvidence'
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '201':
           content:
@@ -1062,6 +1357,8 @@ paths:
         required: true
       tags:
       - api
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
           content:
@@ -1093,6 +1390,8 @@ paths:
           type: integer
       tags:
       - api
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
           content:
@@ -1124,6 +1423,8 @@ paths:
           type: integer
       tags:
       - api
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
           content:
@@ -1154,6 +1455,8 @@ paths:
             schema:
               $ref: '#/components/schemas/FamilyStory'
         required: true
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '201':
           content:
@@ -1173,6 +1476,8 @@ paths:
         required: true
       tags:
       - api
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
           description: No response body
@@ -1200,6 +1505,8 @@ paths:
           type: integer
       tags:
       - api
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
           content:
@@ -1229,6 +1536,8 @@ paths:
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/VerificationRequest'
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '201':
           content:
@@ -1254,6 +1563,8 @@ paths:
         required: true
       tags:
       - api
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
           description: No response body
@@ -1261,27 +1572,46 @@ paths:
     get:
       operationId: api_v1_health_live_retrieve
       tags:
-      - api
+      - System
       security:
       - {}
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/v1/health/ready:
     get:
       operationId: api_v1_health_ready_retrieve
       tags:
-      - api
+      - System
       security:
       - {}
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+        '503':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/v1/invitations/accept:
     post:
       operationId: api_v1_invitations_accept_create
       tags:
       - api
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
           description: No response body
@@ -1290,6 +1620,8 @@ paths:
       operationId: api_v1_me_retrieve
       tags:
       - api
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
           content:
@@ -1313,6 +1645,8 @@ paths:
             schema:
               $ref: '#/components/schemas/User'
         required: true
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
           content:
@@ -1335,6 +1669,8 @@ paths:
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/PatchedUser'
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
           content:
@@ -1360,6 +1696,8 @@ paths:
           type: integer
       tags:
       - api
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
           content:
@@ -1383,6 +1721,8 @@ paths:
             schema:
               $ref: '#/components/schemas/ConsentRecord'
         required: true
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '201':
           content:
@@ -1395,6 +1735,8 @@ paths:
       operationId: api_v1_me_data_export_create
       tags:
       - api
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
           description: No response body
@@ -1403,6 +1745,8 @@ paths:
       operationId: api_v1_me_delete_account_create
       tags:
       - api
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
           description: No response body
@@ -1424,6 +1768,8 @@ paths:
           type: integer
       tags:
       - api
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
           content:
@@ -1443,6 +1789,8 @@ paths:
         required: true
       tags:
       - api
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '204':
           description: No response body
@@ -1458,6 +1806,8 @@ paths:
         required: true
       tags:
       - api
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
           description: No response body
@@ -1467,6 +1817,8 @@ paths:
       description: Issues a short-lived presigned S3/MinIO PUT URL (quarantine prefix).
       tags:
       - api
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
           description: No response body
@@ -1488,6 +1840,8 @@ paths:
           type: integer
       tags:
       - api
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
           content:
@@ -1507,6 +1861,8 @@ paths:
         required: true
       tags:
       - api
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
           description: No response body
@@ -1515,6 +1871,8 @@ paths:
       operationId: api_v1_notifications_read_all_create
       tags:
       - api
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
           description: No response body
@@ -1536,6 +1894,8 @@ paths:
           type: integer
       tags:
       - api
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '200':
           content:
@@ -1559,6 +1919,8 @@ paths:
             schema:
               $ref: '#/components/schemas/Place'
         required: true
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '201':
           content:
@@ -1568,16 +1930,22 @@ paths:
           description: ''
   /api/v1/public/search:
     get:
-      operationId: api_v1_public_search_retrieve
+      operationId: api_v1_public_search_list
       description: 'Strict allowlist public search: NEVER exposes living members or
         minors.'
       tags:
-      - api
+      - Public Search
       security:
       - {}
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PublicDeceasedMember'
+          description: ''
   /api/v1/reports:
     post:
       operationId: api_v1_reports_create
@@ -1595,6 +1963,8 @@ paths:
             schema:
               $ref: '#/components/schemas/Report'
         required: true
+      security:
+      - BearerOrCookieJWT: []
       responses:
         '201':
           content:
@@ -1604,6 +1974,72 @@ paths:
           description: ''
 components:
   schemas:
+    AISuggestion:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        family:
+          type: string
+          format: uuid
+          readOnly: true
+        suggestion_type:
+          allOf:
+          - $ref: '#/components/schemas/SuggestionTypeEnum'
+          readOnly: true
+        source_member:
+          type: string
+          format: uuid
+          readOnly: true
+        source_name:
+          type: string
+          readOnly: true
+        candidate_member:
+          type: string
+          format: uuid
+          readOnly: true
+        candidate_name:
+          type: string
+          readOnly: true
+        confidence_score:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,1}(?:\.\d{0,3})?$
+          readOnly: true
+        explanation:
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/AISuggestionStatusEnum'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - candidate_member
+      - candidate_name
+      - confidence_score
+      - created_at
+      - explanation
+      - family
+      - id
+      - source_member
+      - source_name
+      - status
+      - suggestion_type
+    AISuggestionStatusEnum:
+      enum:
+      - PENDING
+      - APPROVED
+      - DISMISSED
+      type: string
+      description: |-
+        * `PENDING` - Pending Human Review
+        * `APPROVED` - Approved
+        * `DISMISSED` - Dismissed
     AuditLog:
       type: object
       properties:
@@ -1656,6 +2092,24 @@ components:
       - metadata
       - target_id
       - target_type
+    BirthDatePrecisionEnum:
+      enum:
+      - EXACT
+      - MONTH
+      - YEAR
+      - CIRCA
+      - BEFORE
+      - AFTER
+      - UNKNOWN
+      type: string
+      description: |-
+        * `EXACT` - Exact
+        * `MONTH` - Month & Year
+        * `YEAR` - Year Only
+        * `CIRCA` - Approximate (Circa)
+        * `BEFORE` - Before Year
+        * `AFTER` - After Year
+        * `UNKNOWN` - Unknown
     ConsentRecord:
       type: object
       properties:
@@ -1684,6 +2138,38 @@ components:
       - id
       - purpose_code
       - recorded_at
+    DeathDatePrecisionEnum:
+      enum:
+      - EXACT
+      - MONTH
+      - YEAR
+      - CIRCA
+      - BEFORE
+      - AFTER
+      - UNKNOWN
+      type: string
+      description: |-
+        * `EXACT` - Exact
+        * `MONTH` - Month & Year
+        * `YEAR` - Year Only
+        * `CIRCA` - Approximate (Circa)
+        * `BEFORE` - Before Year
+        * `AFTER` - After Year
+        * `UNKNOWN` - Unknown
+    DefaultVisibilityEnum:
+      enum:
+      - PUBLIC
+      - CONNECTED_FAMILIES
+      - FAMILY_ONLY
+      - BRANCH_ONLY
+      - PRIVATE
+      type: string
+      description: |-
+        * `PUBLIC` - Public (Deceased Non-Minors Only)
+        * `CONNECTED_FAMILIES` - Connected Families
+        * `FAMILY_ONLY` - Family Only
+        * `BRANCH_ONLY` - Branch Only
+        * `PRIVATE` - Private
     EventTypeEnum:
       enum:
       - REUNION
@@ -2021,6 +2507,152 @@ components:
       description: |-
         * `DRAFT` - Draft
         * `PUBLISHED` - Published
+    GenderEnum:
+      enum:
+      - MALE
+      - FEMALE
+      - OTHER
+      - UNKNOWN
+      type: string
+      description: |-
+        * `MALE` - Male
+        * `FEMALE` - Female
+        * `OTHER` - Other
+        * `UNKNOWN` - Prefer not to say / Unknown
+    Login:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          writeOnly: true
+        device_label:
+          type: string
+          default: Web Browser
+          maxLength: 120
+      required:
+      - email
+      - password
+    Member:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        display_name:
+          type: string
+          maxLength: 200
+        given_name:
+          type: string
+          maxLength: 120
+        family_name:
+          type: string
+          maxLength: 120
+        initials:
+          type: string
+          maxLength: 24
+        gender:
+          $ref: '#/components/schemas/GenderEnum'
+        is_living:
+          type: boolean
+        is_minor:
+          type: boolean
+        default_visibility:
+          $ref: '#/components/schemas/DefaultVisibilityEnum'
+        birth_year:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+        birth_month:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+        birth_day:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+        birth_date_precision:
+          $ref: '#/components/schemas/BirthDatePrecisionEnum'
+        death_year:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+        death_month:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+        death_day:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+        death_date_precision:
+          $ref: '#/components/schemas/DeathDatePrecisionEnum'
+        calendar_note:
+          type: string
+          maxLength: 160
+        native_place:
+          type: string
+          format: uuid
+          nullable: true
+        native_place_name:
+          type: string
+          readOnly: true
+        occupation:
+          type: string
+          maxLength: 160
+        biography:
+          type: string
+        cultural_metadata: {}
+        claimed_by_user:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        is_anonymized:
+          type: boolean
+          readOnly: true
+        names:
+          type: array
+          items:
+            $ref: '#/components/schemas/MemberName'
+          readOnly: true
+        branch_id:
+          type: string
+          format: uuid
+          writeOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - claimed_by_user
+      - created_at
+      - display_name
+      - id
+      - is_anonymized
+      - names
+      - native_place_name
+      - updated_at
     MemberName:
       type: object
       properties:
@@ -2565,6 +3197,83 @@ components:
         * `DISTRICT` - District
         * `STATE` - State / Province
         * `COUNTRY` - Country
+    PreferredLocaleEnum:
+      enum:
+      - en
+      - ta
+      - hi
+      - te
+      - ml
+      - kn
+      type: string
+      description: |-
+        * `en` - English
+        * `ta` - Tamil
+        * `hi` - Hindi
+        * `te` - Telugu
+        * `ml` - Malayalam
+        * `kn` - Kannada
+    PublicDeceasedMember:
+      type: object
+      description: Strict allowlist serializer for public unauthenticated search.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        display_name:
+          type: string
+          readOnly: true
+        gender:
+          allOf:
+          - $ref: '#/components/schemas/GenderEnum'
+          readOnly: true
+        birth_year:
+          type: integer
+          readOnly: true
+          nullable: true
+        death_year:
+          type: integer
+          readOnly: true
+          nullable: true
+        native_place_name:
+          type: string
+          readOnly: true
+      required:
+      - birth_year
+      - death_year
+      - display_name
+      - gender
+      - id
+      - native_place_name
+    Register:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        full_name:
+          type: string
+          maxLength: 150
+        phone:
+          type: string
+          nullable: true
+          maxLength: 20
+        preferred_locale:
+          allOf:
+          - $ref: '#/components/schemas/PreferredLocaleEnum'
+          default: en
+        password:
+          type: string
+          writeOnly: true
+          minLength: 10
+        privacy_consent:
+          type: boolean
+      required:
+      - email
+      - full_name
+      - password
+      - privacy_consent
     RelationshipEvidence:
       type: object
       properties:
@@ -2686,6 +3395,14 @@ components:
         * `PHOTO` - Photograph
         * `CERTIFICATE` - Birth / Marriage Certificate (non-ID)
         * `PUBLIC_ARCHIVE` - Public Archive
+    SuggestionTypeEnum:
+      enum:
+      - DUPLICATE_MEMBER
+      - POSSIBLE_LINK
+      type: string
+      description: |-
+        * `DUPLICATE_MEMBER` - Possible Duplicate Member
+        * `POSSIBLE_LINK` - Possible Family Link
     User:
       type: object
       properties:
@@ -2814,3 +3531,8 @@ components:
         * `PRIVATE` - Private (Invite Only)
         * `CONNECTED` - Connected Families
         * `PUBLIC_DECEASED` - Public Deceased Ancestors Only
+  securitySchemes:
+    BearerOrCookieJWT:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
