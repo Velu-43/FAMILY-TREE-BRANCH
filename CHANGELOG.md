@@ -4,6 +4,18 @@ All notable changes to **FAMILY TREE BRANCH** will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Semantic Versioning.
 
+## [1.0.2-launch-automation] - 2026-12-29
+
+### Added
+- Made DPDP Grievance Officer details on `/privacy` env-configurable (`NEXT_PUBLIC_GRIEVANCE_NAME`, `NEXT_PUBLIC_GRIEVANCE_EMAIL`, `NEXT_PUBLIC_GRIEVANCE_ADDRESS`) across `web/src/app/privacy/page.tsx`, `web/Dockerfile`, `infra/.env.example`, and `infra/docker-compose.prod.yml`.
+- Added `scripts/setup-docker.ps1` (generates unique random `DJANGO_SECRET_KEY` into `backend/.env`, starts PostgreSQL 16/Redis 7/MinIO, migrates, and seeds).
+- Added `scripts/prelaunch-check.ps1` (audits required prod env keys without printing secrets and checks `docker-compose.prod.yml`).
+
+### Verified
+- `npm --prefix web run typecheck`: `0 errors`.
+- `npm --prefix web run build`: `Compiled successfully in 5.0s` (15/15 routes).
+- Confirmed external blockers on this Windows host: Docker Desktop daemon stopped, no Git remote/`gh` CLI configured, Flutter SDK not installed.
+
 ## [1.0.1-openapi-polish] - 2026-12-29
 
 ### Changed

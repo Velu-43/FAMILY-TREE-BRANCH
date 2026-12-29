@@ -54,11 +54,30 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section className="space-y-2 text-sm leading-relaxed text-stone-700">
-            <h2 className="font-bold text-stone-900">5. Grievance Contact (Configure Before Launch)</h2>
-            <p className="rounded-xl bg-amber-50 p-3 text-xs text-amber-900">
-              Before public launch, replace this placeholder with your registered Grievance Officer name,
-              postal address, and support email address as required under the India DPDP Act 2023.
-            </p>
+            <h2 className="font-bold text-stone-900">5. Grievance Officer Contact (DPDP Act 2023)</h2>
+            {process.env.NEXT_PUBLIC_GRIEVANCE_EMAIL ? (
+              <div className="rounded-xl bg-emerald-50 p-3.5 text-xs text-emerald-900">
+                <p>
+                  <strong>Name:</strong>{" "}
+                  {process.env.NEXT_PUBLIC_GRIEVANCE_NAME || "Grievance Officer"}
+                </p>
+                <p className="mt-1">
+                  <strong>Email:</strong> {process.env.NEXT_PUBLIC_GRIEVANCE_EMAIL}
+                </p>
+                {process.env.NEXT_PUBLIC_GRIEVANCE_ADDRESS && (
+                  <p className="mt-1">
+                    <strong>Address:</strong> {process.env.NEXT_PUBLIC_GRIEVANCE_ADDRESS}
+                  </p>
+                )}
+              </div>
+            ) : (
+              <p className="rounded-xl bg-amber-50 p-3 text-xs text-amber-900">
+                Configure <code>NEXT_PUBLIC_GRIEVANCE_NAME</code>,{" "}
+                <code>NEXT_PUBLIC_GRIEVANCE_EMAIL</code>, and{" "}
+                <code>NEXT_PUBLIC_GRIEVANCE_ADDRESS</code> in your production environment before
+                public launch (as required under the India DPDP Act 2023).
+              </p>
+            )}
           </section>
         </div>
       </main>
