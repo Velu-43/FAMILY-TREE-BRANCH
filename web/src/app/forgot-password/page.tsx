@@ -2,7 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import Link from "next/link";
-import { Navbar } from "@/components/Navbar";
+import { RootsLogoMark } from "@/components/roots/HeritageArtwork";
 import { ApiError, apiFetch } from "@/lib/api";
 
 export default function ForgotPasswordPage() {
@@ -46,46 +46,83 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen bg-stone-50">
-      <Navbar />
-      <main className="mx-auto max-w-md px-4 py-16">
-        <div className="card space-y-5 p-8">
-          <h1 className="text-2xl font-bold text-stone-900">Reset Password</h1>
-          {notice && <div className="rounded-xl bg-emerald-50 p-3 text-xs text-emerald-800">{notice}</div>}
-          {error && <div className="rounded-xl bg-rose-50 p-3 text-xs text-rose-700">{error}</div>}
+    <div className="flex min-h-screen items-center justify-center bg-[#F7F0E3] px-4 py-16 text-[#292D29]">
+      <div className="w-full max-w-md space-y-5 rounded-3xl border border-[#D7CCB4] bg-[#FDF9F1] p-8 shadow-sm">
+        <Link href="/" className="flex items-center gap-2.5">
+          <RootsLogoMark className="h-9 w-9" />
+          <span className="font-serif text-base font-semibold tracking-[0.08em] text-[#183B2D]">
+            ROOTS &amp; RELICS
+          </span>
+        </Link>
+        <h1 className="font-serif text-2xl font-semibold text-[#183B2D]">Reset Password</h1>
+        {notice && (
+          <div className="rounded-xl border border-[#183B2D]/20 bg-[#EAE3D3] p-3 text-xs text-[#183B2D]">
+            {notice}
+          </div>
+        )}
+        {error && (
+          <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
+            {error}
+          </div>
+        )}
 
-          {step === "request" ? (
-            <form onSubmit={handleRequest} className="space-y-4">
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="Your account email"
-                className="input-field"
-              />
-              <button type="submit" className="btn-primary w-full">
-                Send Reset Instructions
-              </button>
-            </form>
-          ) : (
-            <form onSubmit={handleConfirm} className="space-y-3">
-              <input required value={uid} onChange={(e) => setUid(e.target.value)} placeholder="Reset UID from email" className="input-field text-xs" />
-              <input required value={token} onChange={(e) => setToken(e.target.value)} placeholder="Reset token from email" className="input-field text-xs" />
-              <input required minLength={10} type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="New password (min 10 chars)" className="input-field" />
-              <button type="submit" className="btn-primary w-full">
-                Update Password
-              </button>
-            </form>
-          )}
+        {step === "request" ? (
+          <form onSubmit={handleRequest} className="space-y-4">
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Your account email"
+              className="w-full rounded-xl border border-[#D7CCB4] bg-[#F7F0E3] px-3.5 py-2.5 text-sm focus:border-[#C9A45C] focus:outline-none"
+            />
+            <button
+              type="submit"
+              className="w-full rounded-xl bg-[#183B2D] py-2.5 text-sm font-semibold text-[#F7F0E3] transition hover:bg-[#263B30]"
+            >
+              Send Reset Instructions
+            </button>
+          </form>
+        ) : (
+          <form onSubmit={handleConfirm} className="space-y-3">
+            <input
+              required
+              value={uid}
+              onChange={(e) => setUid(e.target.value)}
+              placeholder="Reset UID from email"
+              className="w-full rounded-xl border border-[#D7CCB4] bg-[#F7F0E3] px-3.5 py-2.5 text-xs focus:border-[#C9A45C] focus:outline-none"
+            />
+            <input
+              required
+              value={token}
+              onChange={(e) => setToken(e.target.value)}
+              placeholder="Reset token from email"
+              className="w-full rounded-xl border border-[#D7CCB4] bg-[#F7F0E3] px-3.5 py-2.5 text-xs focus:border-[#C9A45C] focus:outline-none"
+            />
+            <input
+              required
+              minLength={10}
+              type="password"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              placeholder="New password (min 10 chars)"
+              className="w-full rounded-xl border border-[#D7CCB4] bg-[#F7F0E3] px-3.5 py-2.5 text-sm focus:border-[#C9A45C] focus:outline-none"
+            />
+            <button
+              type="submit"
+              className="w-full rounded-xl bg-[#183B2D] py-2.5 text-sm font-semibold text-[#F7F0E3] transition hover:bg-[#263B30]"
+            >
+              Update Password
+            </button>
+          </form>
+        )}
 
-          <p className="text-center text-sm text-stone-600">
-            <Link href="/login" className="font-semibold text-brand-700 hover:underline">
-              Back to Sign In
-            </Link>
-          </p>
-        </div>
-      </main>
+        <p className="text-center text-sm text-[#5B6258]">
+          <Link href="/login" className="font-semibold text-[#183B2D] hover:underline">
+            Back to Sign In
+          </Link>
+        </p>
+      </div>
     </div>
   );
 }

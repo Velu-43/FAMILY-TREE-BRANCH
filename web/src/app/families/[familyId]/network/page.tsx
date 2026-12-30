@@ -4,7 +4,7 @@ import { FormEvent, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, Check, Link2, Network, X } from "lucide-react";
-import { Navbar } from "@/components/Navbar";
+import { RootsShell } from "@/components/roots/RootsShell";
 import { ApiError, apiFetch } from "@/lib/api";
 
 interface Connection {
@@ -77,19 +77,20 @@ export default function FamilyNetworkPage() {
   };
 
   return (
-    <div className="min-h-screen bg-stone-50">
-      <Navbar authenticated />
-      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+    <RootsShell activeFamilyId={familyId} maxWidth="max-w-5xl">
         <Link href={`/families/${familyId}`} className="btn-secondary mb-6 px-3 py-2 text-xs">
           <ArrowLeft className="h-4 w-4" /> Back to Family
         </Link>
         <div className="mb-6 flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#183B2D] text-[#DFC48A]">
             <Network className="h-6 w-6" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-stone-900">Connected Family Networks</h1>
-            <p className="text-sm text-stone-500">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#C9A45C]">
+              Extended Kinship
+            </p>
+            <h1 className="font-serif text-2xl font-semibold">Connected Family Networks</h1>
+            <p className="text-sm opacity-70">
               Link related families with mutual admin approval — private notes stay strictly isolated.
             </p>
           </div>
@@ -101,24 +102,24 @@ export default function FamilyNetworkPage() {
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="space-y-3 lg:col-span-2">
             {connections.length === 0 ? (
-              <div className="card p-8 text-center text-sm text-stone-500">
+              <div className="card p-8 text-center text-sm opacity-70">
                 No connected families yet. Propose a marriage or ancestral bridge link on the right.
               </div>
             ) : (
               connections.map((c) => (
                 <div key={c.id} className="card flex flex-wrap items-center justify-between gap-3 p-5">
                   <div>
-                    <p className="font-bold text-stone-900">
+                    <p className="font-serif font-semibold">
                       {c.source_family_name} ↔ {c.target_family_name}
                     </p>
-                    <p className="text-xs text-stone-500">
+                    <p className="text-xs opacity-70">
                       {c.connection_type}
                       {c.bridge_member_name ? ` · Bridge: ${c.bridge_member_name}` : ""}
                       {c.note ? ` · ${c.note}` : ""}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="rounded-full bg-stone-100 px-2.5 py-1 text-xs font-semibold text-stone-700">
+                    <span className="rounded-full bg-[#C9A45C]/15 px-2.5 py-1 text-xs font-semibold">
                       {c.status}
                     </span>
                     {c.status === "PENDING" && c.target_family === familyId && (
@@ -146,8 +147,8 @@ export default function FamilyNetworkPage() {
           </div>
 
           <form onSubmit={handlePropose} className="card h-fit space-y-3 p-5">
-            <div className="flex items-center gap-2 font-bold text-stone-900">
-              <Link2 className="h-4 w-4 text-brand-700" /> Propose Connection
+            <div className="flex items-center gap-2 font-serif font-semibold">
+              <Link2 className="h-4 w-4 text-[#C9A45C]" /> Propose Connection
             </div>
             <input
               required
@@ -167,7 +168,6 @@ export default function FamilyNetworkPage() {
             </button>
           </form>
         </div>
-      </main>
-    </div>
+    </RootsShell>
   );
 }

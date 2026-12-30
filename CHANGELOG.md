@@ -4,6 +4,41 @@ All notable changes to **FAMILY TREE BRANCH** will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Semantic Versioning.
 
+## [2.4.0-roots-relics-full-web-redesign] - 2026-12-30
+
+### Added & Redesigned
+- Added shared `RootsShell` (`web/src/components/roots/RootsShell.tsx`), `RootsPublicHeader` (`web/src/components/roots/RootsPublicHeader.tsx`), and `usePathname()`-aware active navigation in `RootsSidebar.tsx`.
+- Upgraded global `.card`, `.btn-primary`, `.btn-secondary`, and `.input-field` classes in `web/src/app/globals.css` to the ROOTS & RELICS heritage palette (Deep Forest Green `#183B2D`, Warm Cream `#F7F0E3`, Limestone `#EAE3D3`, Muted Gold `#C9A45C`, Light/Dark CSS variables).
+- Redesigned **all remaining 11 Next.js pages** under the ROOTS & RELICS shell and branding: `/families/[familyId]`, `/tree`, `/search` (now reads `?q=` from top nav search bar), `/archive`, `/relationships`, `/network`, `/members/[memberId]`, `/notifications`, `/settings`, `/privacy` (updated Section 3 to Zero-AI Commitment), and `/terms`.
+- Updated global HTML `<title>` in `web/src/app/layout.tsx` to `ROOTS & RELICS — Family Tree Management System`.
+
+### Verified
+- `manage.py check`: `0 issues (0 silenced)`.
+- `manage.py makemigrations --check --dry-run`: `No changes detected`.
+- `pytest`: **`15 passed in 2.69s`**.
+- `ruff`: `All checks passed!`.
+- `npm --prefix web run typecheck`: `0 errors`.
+- `npm --prefix web run build`: **17/17 routes compiled cleanly** (36.2s).
+- Live Next.js dev server HTTP probe: **16/16 routes returned `HTTP 200`** (`/`, `/login`, `/register`, `/forgot-password`, `/dashboard`, `/notifications`, `/settings`, `/privacy`, `/terms`, `/families/demo`, `/tree`, `/search`, `/archive`, `/relationships`, `/network`, `/members/demo`).
+
+## [2.3.0-roots-relics-redesign-and-zero-ai-phase-a] - 2026-12-30
+
+### Added & Redesigned
+- Created the **ROOTS & RELICS — Family Tree Management System** heritage design system (`web/tailwind.config.ts`, `web/src/app/globals.css`) with Deep Forest Green `#183B2D`, Dark Moss `#263B30`, Warm Cream `#F7F0E3`, Limestone `#EAE3D3`, Muted Gold `#C9A45C`, Sage Green `#A4A88B`, and Text `#292D29`, including Light/Dark heritage mode toggle and offline-resilient serif/sans font stacks.
+- Added reusable heritage UI components in `web/src/components/roots/`: `HeritageArtwork.tsx`, `RootsSidebar.tsx`, `RootsTopNav.tsx`, `TreePreviewCard.tsx`, and `FamilyCalendarCard.tsx`.
+- Redesigned **Dashboard** (`/dashboard`), **Landing** (`/`), **Login** (`/login`), **Register** (`/register`), and **Forgot Password** (`/forgot-password`) with 100% real backend API wiring, 6-language support, and zero AI widgets.
+
+### Changed (Phase A Safe AI Disable)
+- Commented out `apps.ai_assist.urls` in `backend/config/urls.py` so AI suggestion endpoints return `404` without deleting existing database tables, migrations, or records.
+- Removed the AI Duplicate Suggestions panel, AI scan/decision handlers, and `AI Pending Review` stat tile from `web/src/app/families/[familyId]/page.tsx` (replaced with real `Pending Invites` count).
+- Updated `test_invitations_ai_human_approval_export_and_erasure` in `backend/tests/test_core_flows.py` to verify AI suggestion endpoints return `404`.
+
+### Verified
+- `npm --prefix web run typecheck`: `0 errors`.
+- `backend\.venv\Scripts\pytest.exe backend\tests -c backend\pytest.ini`: **`15 passed`**.
+- `backend\.venv\Scripts\ruff.exe check backend\apps backend\config backend\tests`: `All checks passed!`.
+- Live Next.js dev server HTTP probes: `/`, `/login`, `/register`, `/forgot-password`, and `/dashboard` all returned `HTTP 200`.
+
 ## [2.2.0-android-apk-built] - 2026-12-30
 
 ### Verified

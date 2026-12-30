@@ -4,7 +4,7 @@ import { FormEvent, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, Globe2, Save, Shield, Trash2 } from "lucide-react";
-import { Navbar } from "@/components/Navbar";
+import { RootsShell } from "@/components/roots/RootsShell";
 import { ApiError, apiFetch } from "@/lib/api";
 
 interface MemberName {
@@ -142,9 +142,7 @@ export default function MemberDetailPage() {
   };
 
   return (
-    <div className="min-h-screen bg-stone-50">
-      <Navbar authenticated />
-      <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+    <RootsShell activeFamilyId={familyId} maxWidth="max-w-4xl">
         <div className="mb-6 flex items-center justify-between">
           <Link href={`/families/${familyId}`} className="btn-secondary px-3 py-2 text-xs">
             <ArrowLeft className="h-4 w-4" /> Back to Family
@@ -162,13 +160,18 @@ export default function MemberDetailPage() {
         {error && <div className="mb-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{error}</div>}
 
         {!member ? (
-          <div className="card p-8 text-sm text-stone-500">Loading member profile...</div>
+          <div className="card p-8 text-sm opacity-70">Loading member profile...</div>
         ) : (
           <div className="grid gap-6 lg:grid-cols-3">
             <form onSubmit={handleSave} className="card space-y-4 p-6 lg:col-span-2">
-              <div className="flex items-center justify-between">
-                <h1 className="text-xl font-bold text-stone-900">{member.display_name}</h1>
-                <span className="inline-flex items-center gap-1 rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-800">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#C9A45C]">
+                    Member Profile
+                  </p>
+                  <h1 className="font-serif text-2xl font-semibold">{member.display_name}</h1>
+                </div>
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#183B2D] px-3 py-1 text-xs font-semibold text-[#DFC48A]">
                   <Shield className="h-3.5 w-3.5" /> {member.default_visibility}
                 </span>
               </div>
@@ -333,25 +336,25 @@ export default function MemberDetailPage() {
 
             {/* Multi-script names */}
             <aside className="card h-fit space-y-4 p-5">
-              <div className="flex items-center gap-2 font-bold text-stone-900">
-                <Globe2 className="h-4 w-4 text-brand-700" /> Alternate & Native Script Names
+              <div className="flex items-center gap-2 font-serif font-semibold">
+                <Globe2 className="h-4 w-4 text-[#C9A45C]" /> Alternate &amp; Native Script Names
               </div>
-              <p className="text-xs text-stone-500">
+              <p className="text-xs opacity-70">
                 Add Tamil, Hindi, Telugu, maiden names, or nicknames so relatives can find this person in any script.
               </p>
               <div className="space-y-2">
                 {(member.names || []).length === 0 ? (
-                  <p className="text-xs text-stone-400">No alternate names yet.</p>
+                  <p className="text-xs opacity-60">No alternate names yet.</p>
                 ) : (
                   member.names.map((n) => (
-                    <div key={n.id} className="rounded-lg border border-stone-200 p-2.5 text-xs">
-                      <p className="font-semibold text-stone-900">{n.full_name}</p>
-                      <p className="text-stone-500">{n.lang_code.toUpperCase()} · {n.name_type}</p>
+                    <div key={n.id} className="rounded-lg border p-2.5 text-xs rr-subtle-rule">
+                      <p className="font-semibold">{n.full_name}</p>
+                      <p className="opacity-65">{n.lang_code.toUpperCase()} · {n.name_type}</p>
                     </div>
                   ))
                 )}
               </div>
-              <form onSubmit={handleAddAltName} className="space-y-2.5 border-t border-stone-100 pt-3">
+              <form onSubmit={handleAddAltName} className="space-y-2.5 border-t pt-3 rr-subtle-rule">
                 <input
                   required
                   value={altName}
@@ -376,11 +379,11 @@ export default function MemberDetailPage() {
               </form>
 
               {member.is_minor && (
-                <div className="space-y-3 border-t border-stone-200 pt-4">
-                  <div className="flex items-center gap-2 font-bold text-stone-900">
-                    <Shield className="h-4 w-4 text-amber-600" /> Minor Guardians
+                <div className="space-y-3 border-t pt-4 rr-subtle-rule">
+                  <div className="flex items-center gap-2 font-serif font-semibold">
+                    <Shield className="h-4 w-4 text-[#C9A45C]" /> Minor Guardians
                   </div>
-                  <p className="text-xs text-stone-500">
+                  <p className="text-xs opacity-70">
                     Assign verified adult family members who manage privacy &amp; consent for this minor.
                   </p>
                   <div className="space-y-2">
@@ -455,7 +458,6 @@ export default function MemberDetailPage() {
             </aside>
           </div>
         )}
-      </main>
-    </div>
+    </RootsShell>
   );
 }

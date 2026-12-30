@@ -2,7 +2,6 @@ import pytest
 from rest_framework.test import APIClient
 
 from apps.accounts.models import User, UserSession
-from apps.ai_assist.models import AISuggestion
 from apps.members.models import Member, MemberName
 from apps.relationships.models import Relationship
 
@@ -230,21 +229,12 @@ def test_invitations_ai_human_approval_export_and_erasure():
         format="json",
     ).data["id"]
 
-    # AI scan MUST create PENDING suggestions only — never auto-merge!
+    # Phase A Zero-AI policy: AI suggestion endpoints are disabled (404), profiles untouched
     scan = owner.post(f"/api/v1/families/{fam_id}/ai-suggestions", format="json")
-    assert scan.status_code == 200
-    assert scan.data["created_count"] == 1
-    sug_id = scan.data["results"][0]["id"]
-    assert AISuggestion.objects.get(id=sug_id).status == "PENDING"
+    assert scan.status_code == 404
+    listing = owner.get(f"/api/v1/families/{fam_id}/ai-suggestions")
+    assert listing.status_code == 404
     assert Member.objects.filter(id__in=[m1, m2]).count() == 2
-
-    # Human approves merge
-    approve = owner.post(
-        f"/api/v1/families/{fam_id}/ai-suggestions/{sug_id}/approve", format="json"
-    )
-    assert approve.status_code == 200
-    assert approve.data["status"] == "APPROVED"
-    assert Member.objects.filter(id__in=[m1, m2]).count() == 1
 
     # Invitation token works cleanly
     inv = owner.post(

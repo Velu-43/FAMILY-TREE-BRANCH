@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Bell, CheckCheck } from "lucide-react";
-import { Navbar } from "@/components/Navbar";
+import { RootsShell } from "@/components/roots/RootsShell";
 import { ApiError, apiFetch } from "@/lib/api";
 
 interface NotificationItem {
@@ -42,48 +42,52 @@ export default function NotificationsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-stone-50">
-      <Navbar authenticated />
-      <main className="mx-auto max-w-3xl px-4 py-10">
-        <div className="mb-6 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <Bell className="h-6 w-6 text-brand-700" />
-            <h1 className="text-2xl font-bold text-stone-900">Notifications</h1>
+    <RootsShell maxWidth="max-w-3xl">
+      <div className="mb-6 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#183B2D] text-[#DFC48A]">
+            <Bell className="h-5 w-5" />
           </div>
-          <button type="button" onClick={markAllRead} className="btn-secondary text-xs">
-            <CheckCheck className="h-4 w-4" /> Mark All Read
-          </button>
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#C9A45C]">
+              Heritage Updates
+            </p>
+            <h1 className="font-serif text-2xl font-semibold">Notifications</h1>
+          </div>
         </div>
+        <button type="button" onClick={markAllRead} className="btn-secondary text-xs">
+          <CheckCheck className="h-4 w-4" /> Mark All Read
+        </button>
+      </div>
 
-        <div className="card divide-y divide-stone-100">
-          {items.length === 0 ? (
-            <p className="p-8 text-center text-sm text-stone-500">You&apos;re all caught up.</p>
-          ) : (
-            items.map((n) => (
-              <div
-                key={n.id}
-                className={`flex items-center justify-between gap-4 p-4 ${n.read_at ? "opacity-70" : "bg-brand-50/40"}`}
-              >
-                <div>
-                  <p className="text-sm font-semibold text-stone-900">{n.title}</p>
-                  <p className="text-xs text-stone-500">
-                    {n.notification_type} · {new Date(n.created_at).toLocaleString()}
-                  </p>
-                </div>
-                {!n.read_at && (
-                  <button
-                    type="button"
-                    onClick={() => markRead(n.id)}
-                    className="btn-secondary px-3 py-1.5 text-xs"
-                  >
-                    Mark Read
-                  </button>
-                )}
+      <div className="card divide-y divide-[#EAE3D3]">
+        {items.length === 0 ? (
+          <p className="p-8 text-center text-sm opacity-70">You&apos;re all caught up.</p>
+        ) : (
+          items.map((n) => (
+            <div
+              key={n.id}
+              className={`flex items-center justify-between gap-4 p-4 ${n.read_at ? "opacity-65" : "bg-[#C9A45C]/10"}`}
+            >
+              <div>
+                <p className="text-sm font-semibold">{n.title}</p>
+                <p className="text-xs opacity-65">
+                  {n.notification_type} · {new Date(n.created_at).toLocaleString()}
+                </p>
               </div>
-            ))
-          )}
-        </div>
-      </main>
-    </div>
+              {!n.read_at && (
+                <button
+                  type="button"
+                  onClick={() => markRead(n.id)}
+                  className="btn-secondary px-3 py-1.5 text-xs"
+                >
+                  Mark Read
+                </button>
+              )}
+            </div>
+          ))
+        )}
+      </div>
+    </RootsShell>
   );
 }

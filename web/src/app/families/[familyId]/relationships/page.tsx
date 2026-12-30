@@ -4,7 +4,7 @@ import { FormEvent, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, FileText, History, Link2, ShieldCheck } from "lucide-react";
-import { Navbar } from "@/components/Navbar";
+import { RootsShell } from "@/components/roots/RootsShell";
 import { ApiError, apiFetch } from "@/lib/api";
 
 interface RelRow {
@@ -124,21 +124,22 @@ export default function RelationshipsEvidencePage() {
   };
 
   return (
-    <div className="min-h-screen bg-stone-50">
-      <Navbar authenticated />
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+    <RootsShell activeFamilyId={familyId} maxWidth="max-w-6xl">
         <Link href={`/families/${familyId}`} className="btn-secondary mb-6 px-3 py-2 text-xs">
           <ArrowLeft className="h-4 w-4" /> Back to Family
         </Link>
         <div className="mb-6 flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#183B2D] text-[#DFC48A]">
             <Link2 className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-stone-900">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#C9A45C]">
+              Provenance &amp; Audit Trail
+            </p>
+            <h1 className="font-serif text-2xl font-semibold">
               Relationship Evidence &amp; History
             </h1>
-            <p className="text-sm text-stone-500">
+            <p className="text-sm opacity-70">
               Document sources, inspect edit trails, and request admin verification.
             </p>
           </div>
@@ -149,24 +150,24 @@ export default function RelationshipsEvidencePage() {
 
         <div className="grid gap-6 lg:grid-cols-5">
           {/* Relationship list */}
-          <div className="card divide-y divide-stone-100 lg:col-span-2">
+          <div className="card divide-y divide-[#EAE3D3] lg:col-span-2">
             {rels.length === 0 ? (
-              <p className="p-6 text-sm text-stone-500">No relationships recorded yet.</p>
+              <p className="p-6 text-sm opacity-70">No relationships recorded yet.</p>
             ) : (
               rels.map((r) => (
                 <button
                   key={r.id}
                   type="button"
                   onClick={() => loadDetails(r.id)}
-                  className={`flex w-full items-center justify-between gap-2 p-4 text-left transition hover:bg-stone-50 ${
-                    selectedId === r.id ? "bg-brand-50/70" : ""
+                  className={`flex w-full items-center justify-between gap-2 p-4 text-left transition hover:bg-[#EAE3D3]/45 ${
+                    selectedId === r.id ? "bg-[#C9A45C]/15" : ""
                   }`}
                 >
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-stone-900">
+                    <p className="truncate font-serif text-sm font-semibold">
                       {r.from_member_name} → {r.to_member_name}
                     </p>
-                    <p className="text-xs text-stone-500">
+                    <p className="text-xs opacity-65">
                       {r.relation_type === "PARENT_OF" ? `Parent (${r.parent_kind})` : "Spouse / Partner"}
                     </p>
                   </div>
@@ -189,28 +190,28 @@ export default function RelationshipsEvidencePage() {
           {/* Evidence & History panel */}
           <div className="space-y-5 lg:col-span-3">
             {!selectedId ? (
-              <div className="card p-10 text-center text-sm text-stone-500">
+              <div className="card p-10 text-center text-sm opacity-70">
                 Select any relationship on the left to view evidence citations and edit history.
               </div>
             ) : (
               <>
                 <section className="card space-y-4 p-6">
-                  <h2 className="flex items-center gap-2 font-bold text-stone-900">
-                    <FileText className="h-4 w-4 text-brand-700" /> Evidence Citations
+                  <h2 className="flex items-center gap-2 font-serif font-semibold">
+                    <FileText className="h-4 w-4 text-[#C9A45C]" /> Evidence Citations
                   </h2>
                   {evidence.length === 0 ? (
-                    <p className="text-xs text-stone-400">No evidence citations attached yet.</p>
+                    <p className="text-xs opacity-60">No evidence citations attached yet.</p>
                   ) : (
                     <div className="space-y-2">
                       {evidence.map((ev) => (
-                        <div key={ev.id} className="rounded-xl border border-stone-200 p-3 text-xs">
-                          <span className="font-semibold text-brand-800">{ev.source_type}</span>
-                          <p className="mt-1 text-stone-700">{ev.citation_text}</p>
+                        <div key={ev.id} className="rounded-xl border p-3 text-xs rr-subtle-rule">
+                          <span className="font-semibold text-[#C9A45C]">{ev.source_type}</span>
+                          <p className="mt-1 opacity-85">{ev.citation_text}</p>
                         </div>
                       ))}
                     </div>
                   )}
-                  <form onSubmit={handleAddEvidence} className="space-y-2.5 border-t border-stone-100 pt-3">
+                  <form onSubmit={handleAddEvidence} className="space-y-2.5 border-t pt-3 rr-subtle-rule">
                     <select
                       value={sourceType}
                       onChange={(e) => setSourceType(e.target.value)}
@@ -237,8 +238,8 @@ export default function RelationshipsEvidencePage() {
                 </section>
 
                 <section className="card space-y-3 p-6">
-                  <h2 className="flex items-center gap-2 font-bold text-stone-900">
-                    <ShieldCheck className="h-4 w-4 text-heritage-600" /> Request Admin Verification
+                  <h2 className="flex items-center gap-2 font-serif font-semibold">
+                    <ShieldCheck className="h-4 w-4 text-[#C9A45C]" /> Request Admin Verification
                   </h2>
                   <form onSubmit={handleRequestVerify} className="flex flex-wrap gap-2">
                     <input
@@ -254,19 +255,19 @@ export default function RelationshipsEvidencePage() {
                 </section>
 
                 <section className="card space-y-3 p-6">
-                  <h2 className="flex items-center gap-2 font-bold text-stone-900">
-                    <History className="h-4 w-4 text-stone-600" /> Immutable Change History
+                  <h2 className="flex items-center gap-2 font-serif font-semibold">
+                    <History className="h-4 w-4 text-[#C9A45C]" /> Immutable Change History
                   </h2>
                   {history.length === 0 ? (
-                    <p className="text-xs text-stone-400">No history entries yet.</p>
+                    <p className="text-xs opacity-60">No history entries yet.</p>
                   ) : (
-                    <div className="divide-y divide-stone-100 text-xs">
+                    <div className="divide-y divide-[#EAE3D3] text-xs">
                       {history.map((h) => (
                         <div key={h.id} className="flex items-center justify-between py-2">
                           <span>
                             <strong className="font-mono">{h.action}</strong> · {h.changed_by_email || "System"}
                           </span>
-                          <span className="text-stone-400">{new Date(h.created_at).toLocaleString()}</span>
+                          <span className="opacity-60">{new Date(h.created_at).toLocaleString()}</span>
                         </div>
                       ))}
                     </div>
@@ -276,7 +277,6 @@ export default function RelationshipsEvidencePage() {
             )}
           </div>
         </div>
-      </main>
-    </div>
+    </RootsShell>
   );
 }

@@ -3,7 +3,7 @@
 import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Navbar } from "@/components/Navbar";
+import { GoldenHeritageTreeSvg, RootsLogoMark } from "@/components/roots/HeritageArtwork";
 import { ApiError, apiFetch, setSessionTokens } from "@/lib/api";
 
 export default function LoginPage() {
@@ -36,35 +36,68 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-stone-50">
-      <Navbar />
-      <main className="mx-auto max-w-md px-4 py-16">
-        <div className="card p-8">
-          <h1 className="text-2xl font-bold text-stone-900">Sign In</h1>
-          <p className="mt-1 text-sm text-stone-600">
-            Access your private family trees, stories, and invitations.
+    <div className="grid min-h-screen bg-[#F7F0E3] text-[#292D29] lg:grid-cols-2">
+      {/* Left Heritage Panel */}
+      <aside className="hidden flex-col justify-between bg-[#183B2D] p-12 text-[#F7F0E3] lg:flex">
+        <Link href="/" className="flex items-center gap-3">
+          <RootsLogoMark className="h-10 w-10" />
+          <div>
+            <p className="font-serif text-lg font-semibold tracking-[0.1em]">ROOTS &amp; RELICS</p>
+            <p className="text-[11px] tracking-[0.06em] text-[#C9A45C]">
+              Family Tree Management System
+            </p>
+          </div>
+        </Link>
+        <div className="mx-auto w-full max-w-sm">
+          <GoldenHeritageTreeSvg />
+        </div>
+        <blockquote className="font-serif text-lg italic text-[#EAE3D3]/90">
+          &ldquo;Every family carries a living archive worth protecting for the next generation.&rdquo;
+        </blockquote>
+      </aside>
+
+      {/* Right Form Panel */}
+      <main className="flex items-center justify-center px-4 py-12 sm:px-8">
+        <div className="w-full max-w-md rounded-3xl border border-[#D7CCB4] bg-[#FDF9F1] p-8 shadow-sm">
+          <Link href="/" className="mb-6 flex items-center gap-2.5 lg:hidden">
+            <RootsLogoMark className="h-9 w-9" />
+            <span className="font-serif text-base font-semibold tracking-[0.08em] text-[#183B2D]">
+              ROOTS &amp; RELICS
+            </span>
+          </Link>
+
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#C9A45C]">
+            Welcome Back
+          </p>
+          <h1 className="mt-1 font-serif text-3xl font-semibold text-[#183B2D]">Sign In</h1>
+          <p className="mt-1 text-sm text-[#5B6258]">
+            Access your private family trees, chronicle, and invitations.
           </p>
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-stone-700">Email</label>
+              <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#5B6258]">
+                Email
+              </label>
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="input-field"
+                className="w-full rounded-xl border border-[#D7CCB4] bg-[#F7F0E3] px-3.5 py-2.5 text-sm focus:border-[#C9A45C] focus:outline-none focus:ring-2 focus:ring-[#C9A45C]/25"
                 placeholder="you@example.com"
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-stone-700">Password</label>
+              <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#5B6258]">
+                Password
+              </label>
               <input
                 type="password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="input-field"
+                className="w-full rounded-xl border border-[#D7CCB4] bg-[#F7F0E3] px-3.5 py-2.5 text-sm focus:border-[#C9A45C] focus:outline-none focus:ring-2 focus:ring-[#C9A45C]/25"
               />
             </div>
             {error && (
@@ -72,19 +105,23 @@ export default function LoginPage() {
                 {error}
               </div>
             )}
-            <button type="submit" disabled={submitting} className="btn-primary w-full">
+            <button
+              type="submit"
+              disabled={submitting}
+              className="w-full rounded-xl bg-[#183B2D] py-2.5 text-sm font-semibold text-[#F7F0E3] transition hover:bg-[#263B30] disabled:opacity-50"
+            >
               {submitting ? "Signing in..." : "Sign In"}
             </button>
           </form>
 
-          <p className="mt-4 text-center text-xs text-stone-500">
-            <Link href="/forgot-password" className="font-medium text-brand-700 hover:underline">
+          <p className="mt-5 text-center text-xs text-[#5B6258]">
+            <Link href="/forgot-password" className="font-semibold text-[#183B2D] hover:underline">
               Forgot your password?
             </Link>
           </p>
-          <p className="mt-3 text-center text-sm text-stone-600">
+          <p className="mt-3 text-center text-sm text-[#5B6258]">
             New here?{" "}
-            <Link href="/register" className="font-semibold text-brand-700 hover:underline">
+            <Link href="/register" className="font-semibold text-[#183B2D] hover:underline">
               Create an account
             </Link>
           </p>

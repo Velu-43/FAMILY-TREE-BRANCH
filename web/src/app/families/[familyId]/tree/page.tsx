@@ -4,12 +4,8 @@ import { FormEvent, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, Compass, Link2, Printer, UserPlus, X } from "lucide-react";
-import {
-  FamilyTreeCanvas,
-  TreeEdge,
-  TreeMemberNode,
-} from "@/components/FamilyTreeCanvas";
-import { Navbar } from "@/components/Navbar";
+import { FamilyTreeCanvas, TreeEdge, TreeMemberNode } from "@/components/FamilyTreeCanvas";
+import { RootsShell } from "@/components/roots/RootsShell";
 import { ApiError, apiFetch } from "@/lib/api";
 
 interface TreePayload {
@@ -127,17 +123,20 @@ export default function FamilyTreePage() {
   };
 
   return (
-    <div className="min-h-screen bg-stone-50">
-      <Navbar authenticated />
-      <main className="mx-auto max-w-[1600px] px-4 py-4 sm:px-6">
+    <RootsShell activeFamilyId={familyId} maxWidth="max-w-[1600px]">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <Link href={`/families/${familyId}`} className="btn-secondary px-3 py-2 text-xs">
               <ArrowLeft className="h-4 w-4" /> Back
             </Link>
-            <h1 className="text-xl font-bold text-stone-900">Interactive Family Tree</h1>
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#C9A45C]">
+                Lineage Canvas
+              </p>
+              <h1 className="font-serif text-2xl font-semibold">Interactive Family Tree</h1>
+            </div>
             {tree?.truncated && (
-              <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800">
+              <span className="rounded-full border border-[#C9A45C]/40 bg-[#C9A45C]/15 px-2.5 py-0.5 text-xs font-medium">
                 Bounded viewport (150 max) — click a node to refocus
               </span>
             )}
@@ -177,8 +176,8 @@ export default function FamilyTreePage() {
               <div className="card p-4">
                 <div className="flex items-start justify-between">
                   <div>
-                    <h2 className="font-bold text-stone-900">{selected.display_name}</h2>
-                    <p className="text-xs text-stone-500">
+                    <h2 className="font-serif font-semibold">{selected.display_name}</h2>
+                    <p className="text-xs opacity-70">
                       {selected.is_minor ? "Minor (Protected)" : selected.is_living ? "Living" : "Deceased"} ·{" "}
                       {selected.default_visibility}
                     </p>
@@ -186,7 +185,7 @@ export default function FamilyTreePage() {
                   <button
                     type="button"
                     onClick={() => setSelected(null)}
-                    className="rounded p-1 text-stone-400 hover:bg-stone-100"
+                    className="rounded p-1 opacity-60 hover:bg-[#EAE3D3]/60"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -208,8 +207,8 @@ export default function FamilyTreePage() {
             )}
 
             <form onSubmit={handleAddMember} className="card space-y-2.5 p-4">
-              <div className="flex items-center gap-2 text-sm font-bold text-stone-900">
-                <UserPlus className="h-4 w-4 text-brand-700" /> Add Member
+              <div className="flex items-center gap-2 font-serif text-sm font-semibold">
+                <UserPlus className="h-4 w-4 text-[#C9A45C]" /> Add Member
               </div>
               <input
                 required
@@ -225,7 +224,7 @@ export default function FamilyTreePage() {
                 placeholder="Birth year (optional)"
                 className="input-field py-2 text-xs"
               />
-              <div className="flex gap-4 text-xs text-stone-700">
+              <div className="flex gap-4 text-xs opacity-85">
                 <label className="flex items-center gap-1.5">
                   <input
                     type="checkbox"
@@ -249,8 +248,8 @@ export default function FamilyTreePage() {
             </form>
 
             <form onSubmit={handleAddRelationship} className="card space-y-2.5 p-4">
-              <div className="flex items-center gap-2 text-sm font-bold text-stone-900">
-                <Link2 className="h-4 w-4 text-heritage-600" /> Link Relationship
+              <div className="flex items-center gap-2 font-serif text-sm font-semibold">
+                <Link2 className="h-4 w-4 text-[#C9A45C]" /> Link Relationship
               </div>
               <select
                 required
@@ -289,8 +288,8 @@ export default function FamilyTreePage() {
             </form>
 
             <form onSubmit={handleFindPath} className="card space-y-2.5 p-4">
-              <div className="flex items-center gap-2 text-sm font-bold text-stone-900">
-                <Compass className="h-4 w-4 text-brand-700" /> How Are They Related?
+              <div className="flex items-center gap-2 font-serif text-sm font-semibold">
+                <Compass className="h-4 w-4 text-[#C9A45C]" /> How Are They Related?
               </div>
               <select
                 value={pathFrom}
@@ -316,7 +315,7 @@ export default function FamilyTreePage() {
                 Find Relationship
               </button>
               {pathResult && (
-                <div className="rounded-lg bg-brand-50 p-2.5 text-xs text-brand-900">
+                <div className="rounded-xl border border-[#C9A45C]/40 bg-[#C9A45C]/15 p-2.5 text-xs">
                   <strong>{pathResult.label}</strong>
                   {pathResult.found && ` (${pathResult.steps} step${pathResult.steps === 1 ? "" : "s"})`}
                 </div>
@@ -324,7 +323,6 @@ export default function FamilyTreePage() {
             </form>
           </aside>
         </div>
-      </main>
-    </div>
+    </RootsShell>
   );
 }

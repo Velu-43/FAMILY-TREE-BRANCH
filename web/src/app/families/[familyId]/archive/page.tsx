@@ -4,7 +4,7 @@ import { FormEvent, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { AlertTriangle, ArrowLeft, FileText, ImageIcon, Upload, Video } from "lucide-react";
-import { Navbar } from "@/components/Navbar";
+import { RootsShell } from "@/components/roots/RootsShell";
 import { ApiError, apiFetch } from "@/lib/api";
 
 interface MediaItem {
@@ -92,15 +92,16 @@ export default function MediaArchivePage() {
   };
 
   return (
-    <div className="min-h-screen bg-stone-50">
-      <Navbar authenticated />
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+    <RootsShell activeFamilyId={familyId} maxWidth="max-w-6xl">
         <Link href={`/families/${familyId}`} className="btn-secondary mb-6 px-3 py-2 text-xs">
           <ArrowLeft className="h-4 w-4" /> Back to Family
         </Link>
         <div className="mb-6">
-          <h1 className="text-2xl font-bold text-stone-900">Photos, Videos & Document Archive</h1>
-          <p className="text-sm text-stone-500">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#C9A45C]">
+            Relics &amp; Heirloom Media
+          </p>
+          <h1 className="font-serif text-2xl font-semibold">Photos, Videos &amp; Document Archive</h1>
+          <p className="text-sm opacity-70">
             Private S3-compatible uploads with magic-byte verification and automatic EXIF/GPS stripping.
           </p>
         </div>
@@ -119,7 +120,7 @@ export default function MediaArchivePage() {
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="grid gap-4 sm:grid-cols-2 lg:col-span-2">
             {items.length === 0 ? (
-              <div className="card col-span-full p-10 text-center text-sm text-stone-500">
+              <div className="card col-span-full p-10 text-center text-sm opacity-70">
                 No archived photos or documents yet.
               </div>
             ) : (
@@ -129,18 +130,18 @@ export default function MediaArchivePage() {
                 return (
                   <div key={item.id} className="card p-5">
                     <div className="flex items-start justify-between gap-2">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#183B2D] text-[#DFC48A]">
                         <Icon className="h-5 w-5" />
                       </div>
-                      <span className="rounded-full bg-stone-100 px-2.5 py-0.5 text-[11px] font-semibold text-stone-700">
+                      <span className="rounded-full bg-[#C9A45C]/15 px-2.5 py-0.5 text-[11px] font-semibold">
                         {item.status}
                       </span>
                     </div>
-                    <p className="mt-3 truncate font-semibold text-stone-900">{item.title}</p>
-                    <p className="mt-0.5 text-xs text-stone-500">
+                    <p className="mt-3 truncate font-serif font-semibold">{item.title}</p>
+                    <p className="mt-0.5 text-xs opacity-70">
                       {item.mime_type} · {(item.file_size_bytes / 1024).toFixed(1)} KB
                     </p>
-                    <p className="mt-2 text-[11px] text-stone-400">
+                    <p className="mt-2 text-[11px] opacity-60">
                       {item.exif_stripped ? "EXIF/GPS stripped" : "Awaiting processing"} · {item.visibility}
                     </p>
                   </div>
@@ -150,8 +151,8 @@ export default function MediaArchivePage() {
           </div>
 
           <form onSubmit={handleUpload} className="card h-fit space-y-3 p-5">
-            <h2 className="flex items-center gap-2 font-bold text-stone-900">
-              <Upload className="h-4 w-4 text-brand-700" /> Upload Media
+            <h2 className="flex items-center gap-2 font-serif font-semibold">
+              <Upload className="h-4 w-4 text-[#C9A45C]" /> Upload Media
             </h2>
             <input
               value={title}
@@ -180,7 +181,6 @@ export default function MediaArchivePage() {
             </button>
           </form>
         </div>
-      </main>
-    </div>
+    </RootsShell>
   );
 }

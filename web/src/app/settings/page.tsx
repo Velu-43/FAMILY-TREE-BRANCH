@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Download, ShieldAlert } from "lucide-react";
-import { Navbar } from "@/components/Navbar";
+import { RootsShell } from "@/components/roots/RootsShell";
 import { ApiError, apiFetch, clearSessionTokens } from "@/lib/api";
 
 interface Session {
@@ -63,25 +63,27 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-stone-50">
-      <Navbar authenticated />
-      <main className="mx-auto max-w-3xl space-y-6 px-4 py-10">
+    <RootsShell maxWidth="max-w-3xl">
+      <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold text-stone-900">Account & Privacy Settings</h1>
-          <p className="text-sm text-stone-500">{email}</p>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#C9A45C]">
+            Security &amp; Data Rights
+          </p>
+          <h1 className="font-serif text-2xl font-semibold">Account &amp; Privacy Settings</h1>
+          <p className="text-sm opacity-70">{email}</p>
         </div>
         {notice && <div className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</div>}
         {error && <div className="rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{error}</div>}
 
         <section className="card space-y-3 p-6">
-          <h2 className="font-bold text-stone-900">Active Devices / Sessions</h2>
-          <div className="divide-y divide-stone-100">
+          <h2 className="font-serif font-semibold">Active Devices / Sessions</h2>
+          <div className="divide-y divide-[#EAE3D3]">
             {sessions.map((s) => (
               <div key={s.id} className="flex items-center justify-between py-2.5 text-sm">
                 <span>
-                  {s.device_label} · <span className="text-xs text-stone-500">{new Date(s.created_at).toLocaleString()}</span>
+                  {s.device_label} · <span className="text-xs opacity-65">{new Date(s.created_at).toLocaleString()}</span>
                 </span>
-                <span className={`rounded-full px-2 py-0.5 text-xs ${s.is_valid ? "bg-emerald-50 text-emerald-700" : "bg-stone-100 text-stone-500"}`}>
+                <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${s.is_valid ? "bg-emerald-50 text-emerald-800" : "bg-[#EAE3D3] opacity-70"}`}>
                   {s.is_valid ? "Active" : "Revoked"}
                 </span>
               </div>
@@ -90,9 +92,9 @@ export default function SettingsPage() {
         </section>
 
         <section className="card space-y-4 p-6">
-          <h2 className="font-bold text-stone-900">DPDP Act Data Rights</h2>
+          <h2 className="font-serif font-semibold">DPDP Act Data Rights</h2>
           <button type="button" onClick={handleExport} className="btn-secondary text-sm">
-            <Download className="h-4 w-4" /> Download My Personal Data (JSON)
+            <Download className="h-4 w-4 text-[#C9A45C]" /> Download My Personal Data (JSON)
           </button>
           <div className="rounded-xl border border-rose-200 bg-rose-50 p-4">
             <div className="flex items-center gap-2 font-semibold text-rose-800">
@@ -102,11 +104,11 @@ export default function SettingsPage() {
               Deleting your account removes your personal info and anonymizes your linked profile to &ldquo;Private Relative&rdquo; without breaking relatives&apos; family trees.
             </p>
             <button type="button" onClick={handleErase} className="mt-3 rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700">
-              Delete & Anonymize My Account
+              Delete &amp; Anonymize My Account
             </button>
           </div>
         </section>
-      </main>
-    </div>
+      </div>
+    </RootsShell>
   );
 }

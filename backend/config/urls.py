@@ -16,6 +16,8 @@ urlpatterns = [
     path("api/v1/", include("apps.media_archive.urls")),
     path("api/v1/", include("apps.notifications.urls")),
     path("api/v1/", include("apps.governance.urls")),
-    path("api/v1/", include("apps.ai_assist.urls")),
+    # Phase A Zero-AI policy: AI suggestion endpoints are disabled at the URL router level.
+    # Database tables, migrations, and historical records are preserved pending explicit approval.
+    # path("api/v1/", include("apps.ai_assist.urls")),
     path("api/v1/", include("apps.audit.urls")),
 ]
