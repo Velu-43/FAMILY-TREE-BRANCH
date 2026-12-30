@@ -14,11 +14,12 @@
 - **Widget Test:** `test/smoke_test.dart`
 
 ## Install Flutter & Build APK on Windows
-1. Install Flutter (via `winget` or ZIP):
+1. Official install using Git (Flutter is not published on `winget`):
    ```powershell
-   winget install Google.Flutter
+   git clone https://github.com/flutter/flutter.git -b stable C:\src\flutter
+   [Environment]::SetEnvironmentVariable('Path', [Environment]::GetEnvironmentVariable('Path','User') + ';C:\src\flutter\bin', 'User')
    ```
-   *(Or download from https://docs.flutter.dev/get-started/install/windows)*
+   *(Or download the ZIP from https://docs.flutter.dev/get-started/install/windows)*
 2. Open a new PowerShell window and run the one-click builder:
    ```powershell
    .\scripts\setup-flutter.ps1
