@@ -96,7 +96,7 @@ class InvitationAcceptView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
         inv = (
-            Invitation.objects.select_for_update()
+            Invitation.objects.select_for_update(of=("self",))
             .select_related("family", "role", "target_member")
             .filter(token_hash=Invitation.hash_token(raw_token))
             .first()

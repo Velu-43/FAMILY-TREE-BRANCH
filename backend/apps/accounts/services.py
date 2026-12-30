@@ -34,7 +34,7 @@ def rotate_refresh_token(raw_refresh: str, request=None):
 
     with transaction.atomic():
         session = (
-            UserSession.objects.select_for_update()
+            UserSession.objects.select_for_update(of=("self",))
             .select_related("user")
             .filter(refresh_token_hash=token_hash)
             .first()
