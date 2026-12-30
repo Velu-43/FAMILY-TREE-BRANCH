@@ -44,11 +44,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         title: const Text('My Families', style: TextStyle(fontWeight: FontWeight.bold)),
         actions: [
           IconButton(
-            icon: const Icon(Icons.logout_rounded),
-            onPressed: () async {
-              await ref.read(tokenStoreProvider).clear();
-              if (context.mounted) context.go('/login');
-            },
+            tooltip: 'Notifications',
+            icon: const Icon(Icons.notifications_outlined),
+            onPressed: () => context.push('/notifications'),
+          ),
+          IconButton(
+            tooltip: 'Settings',
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => context.push('/settings'),
           ),
         ],
       ),
@@ -63,19 +66,47 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     itemCount: _families.length,
                     itemBuilder: (_, i) {
                       final fam = _families[i] as Map<String, dynamic>;
+                      final fid = fam['id'] as String;
                       return Card(
-                        margin: const EdgeInsets.only(bottom: 12),
-                        child: ListTile(
-                          contentPadding: const EdgeInsets.all(16),
-                          title: Text(
-                            fam['name'] as String? ?? 'Family',
-                            style: const TextStyle(fontWeight: FontWeight.bold),
+                        margin: const EdgeInsets.only(bottom: 14),
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                fam['name'] as String? ?? 'Family',
+                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                '${fam['member_count'] ?? 0} member(s) · ${fam['origin_region'] ?? ''}',
+                                style: const TextStyle(fontSize: 12, color: Colors.black54),
+                              ),
+                              const SizedBox(height: 12),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: [
+                                  FilledButton.icon(
+                                    onPressed: () => context.push('/families/$fid/tree'),
+                                    icon: const Icon(Icons.account_tree_outlined, size: 16),
+                                    label: const Text('Tree'),
+                                  ),
+                                  OutlinedButton.icon(
+                                    onPressed: () => context.push('/families/$fid/members'),
+                                    icon: const Icon(Icons.people_outline, size: 16),
+                                    label: const Text('Members'),
+                                  ),
+                                  OutlinedButton.icon(
+                                    onPressed: () => context.push('/families/$fid/stories'),
+                                    icon: const Icon(Icons.menu_book_outlined, size: 16),
+                                    label: const Text('Stories'),
+                                  ),
+                                ],
+                              ),
+                            ],
                           ),
-                          subtitle: Text(
-                            '${fam['member_count'] ?? 0} member(s) · ${fam['origin_region'] ?? ''}',
-                          ),
-                          trailing: const Icon(Icons.account_tree_outlined),
-                          onTap: () => context.push('/families/${fam['id']}/tree'),
                         ),
                       );
                     },

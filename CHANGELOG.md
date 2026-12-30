@@ -4,6 +4,15 @@ All notable changes to **FAMILY TREE BRANCH** will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Semantic Versioning.
 
+## [1.4.0-flutter-complete-scaffold] - 2026-12-30
+
+### Added
+- Completed Flutter Android feature screens wired to `/api/v1/`: `members_screen.dart` (search + living/deceased filter), `stories_screen.dart`, `notifications_screen.dart`, and `settings_screen.dart` (6-language sync + logout), plus updated `dashboard_screen.dart` & `router.dart`.
+- Added `mobile/analysis_options.yaml`, widget smoke test (`mobile/test/smoke_test.dart`), updated `mobile/README.md`, and one-click `scripts/setup-flutter.ps1` (runs `flutter doctor`, `pub get`, `analyze`, `test`, `build apk --debug`).
+
+### Verification Note
+- Detected Android SDK at `%LOCALAPPDATA%\Android\Sdk` and `winget.exe` available; Flutter SDK itself is **not installed yet**, so `flutter analyze`/`test`/`build` have NOT been run locally yet.
+
 ## [1.3.0-guardianship-and-inline-edit] - 2026-12-30
 
 ### Added
