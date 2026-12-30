@@ -4,6 +4,13 @@ All notable changes to **FAMILY TREE BRANCH** will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Semantic Versioning.
 
+## [2.2.0-android-apk-built] - 2026-12-30
+
+### Verified
+- Moved Gradle cache to `D:\.gradle` (`GRADLE_USER_HOME=D:\.gradle`) and cleared `Android\Sdk\.temp` after `C:` hit `0.02 GB` free.
+- Set `JAVA_TOOL_OPTIONS=-Djava.net.preferIPv4Stack=true` to bypass IPv6 timeout downloading Gradle `9.5.0`.
+- Successfully built real Android debug APK via `flutter build apk --debug`: `mobile\build\app\outputs\flutter-apk\app-debug.apk` (342.7s, exit code `0`).
+
 ## [2.1.0-docker-and-flutter-verified] - 2026-12-30
 
 ### Fixed & Verified
