@@ -72,7 +72,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: DropdownButtonFormField<String>(
-                value: _locale,
+                initialValue: _locale,
                 decoration: const InputDecoration(labelText: 'Preferred Language'),
                 items: const [
                   DropdownMenuItem(value: 'en', child: Text('English')),

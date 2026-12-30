@@ -77,7 +77,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               TextField(controller: _passwordCtrl, obscureText: true, decoration: const InputDecoration(labelText: 'Password (min 10 chars)')),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
-                value: _locale,
+                initialValue: _locale,
                 decoration: const InputDecoration(labelText: 'Preferred Language'),
                 items: const [
                   DropdownMenuItem(value: 'en', child: Text('English')),

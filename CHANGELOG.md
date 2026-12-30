@@ -4,6 +4,16 @@ All notable changes to **FAMILY TREE BRANCH** will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Semantic Versioning.
 
+## [2.1.0-docker-and-flutter-verified] - 2026-12-30
+
+### Fixed & Verified
+- Replaced restricted `minio/minio` Docker image with open-source **`rustfs/rustfs:latest`** (Apache 2.0 drop-in S3 replacement) in `infra/docker-compose.yml` & `scripts/setup-docker.ps1`.
+- Started full live Docker stack (**PostgreSQL 16**, **Redis 7**, **RustFS S3**), migrated all 27 tables, seeded demo family, and verified `/api/v1/health/ready` returns `{"database":"ok","cache":"ok"}`.
+- Verified **Flutter `3.50.4` (stable) / Dart `3.14.4`** at `C:\src\flutter` (added to User PATH): upgraded `intl` → `^0.20.3`, fixed `CardTheme` → `CardThemeData` and `DropdownButtonFormField.value` → `initialValue`.
+- Generated official `mobile/android/` Gradle/Manifest platform project (`com.familytreebranch.family_tree_branch_mobile`) and removed template counter test.
+- Verified **`flutter pub get`**, **`flutter analyze --no-fatal-infos`** (0 errors, 0 warnings), and **`flutter test`** (`All tests passed!`).
+- Confirmed GitHub Actions **CI #3 (`47e290e`) passed green** across both `backend` (PostgreSQL 16) and `web`.
+
 ## [2.0.0-final-local] - 2026-12-30
 
 ### Added
