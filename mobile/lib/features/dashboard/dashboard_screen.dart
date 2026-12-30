@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/api_client.dart';
+import '../../core/theme.dart';
 
 class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
@@ -41,7 +42,23 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('My Families', style: TextStyle(fontWeight: FontWeight.bold)),
+        title: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'ROOTS & RELICS',
+              style: TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: 16,
+                letterSpacing: 1.4,
+              ),
+            ),
+            Text(
+              'Our Family Heritage Lives On',
+              style: TextStyle(fontSize: 11, color: AppTheme.heritageGold),
+            ),
+          ],
+        ),
         actions: [
           IconButton(
             tooltip: 'Notifications',

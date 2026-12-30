@@ -123,14 +123,14 @@ export function FamilyAdminExtras({ familyId }: { familyId: string }) {
     <div className="mt-6 grid gap-6 lg:grid-cols-2">
       {/* Branches */}
       <section className="card space-y-4 p-6">
-        <h2 className="flex items-center gap-2 font-bold text-stone-900">
-          <GitBranch className="h-4 w-4 text-brand-700" /> Family Branches
+        <h2 className="flex items-center gap-2 font-serif text-base font-semibold">
+          <GitBranch className="h-4 w-4 text-[#C9A45C]" /> Family Branches
         </h2>
         <div className="flex flex-wrap gap-2">
           {branches.map((b) => (
             <span
               key={b.id}
-              className="rounded-full border border-stone-200 bg-stone-50 px-3 py-1 text-xs font-semibold text-stone-800"
+              className="rounded-full border border-[#C9A45C]/40 bg-[#C9A45C]/10 px-3 py-1 text-xs font-semibold"
             >
               {b.name}
             </span>
@@ -164,18 +164,18 @@ export function FamilyAdminExtras({ familyId }: { familyId: string }) {
 
       {/* Role Management */}
       <section className="card space-y-3 p-6">
-        <h2 className="flex items-center gap-2 font-bold text-stone-900">
-          <UserCog className="h-4 w-4 text-heritage-600" /> Member Roles (RBAC)
+        <h2 className="flex items-center gap-2 font-serif text-base font-semibold">
+          <UserCog className="h-4 w-4 text-[#C9A45C]" /> Member Roles (RBAC)
         </h2>
-        <div className="divide-y divide-stone-100">
+        <div className="divide-y divide-[#EAE3D3]">
           {accountMembers.map((m) => (
             <div key={m.id} className="flex items-center justify-between gap-3 py-2.5 text-xs">
               <div className="min-w-0">
-                <p className="truncate font-semibold text-stone-900">{m.user_name || m.member_name}</p>
-                <p className="truncate text-stone-500">{m.user_email}</p>
+                <p className="truncate font-semibold">{m.user_name || m.member_name}</p>
+                <p className="truncate opacity-65">{m.user_email}</p>
               </div>
               {m.role_code === "FAMILY_OWNER" ? (
-                <span className="rounded-full bg-brand-50 px-2.5 py-1 font-semibold text-brand-800">
+                <span className="rounded-full bg-[#183B2D] px-2.5 py-1 font-semibold text-[#DFC48A]">
                   FAMILY_OWNER
                 </span>
               ) : (
@@ -198,21 +198,21 @@ export function FamilyAdminExtras({ familyId }: { familyId: string }) {
 
       {/* Verification Queue */}
       <section className="card space-y-3 p-6 lg:col-span-2">
-        <h2 className="flex items-center gap-2 font-bold text-stone-900">
-          <ShieldCheck className="h-4 w-4 text-heritage-600" /> Verification & Dispute Review Queue
+        <h2 className="flex items-center gap-2 font-serif text-base font-semibold">
+          <ShieldCheck className="h-4 w-4 text-[#C9A45C]" /> Verification &amp; Dispute Review Queue
         </h2>
         {verifications.length === 0 ? (
-          <p className="text-xs text-stone-400">No pending verification requests.</p>
+          <p className="text-xs opacity-60">No pending verification requests.</p>
         ) : (
-          <div className="divide-y divide-stone-100">
+          <div className="divide-y divide-[#EAE3D3]">
             {verifications.map((v) => (
               <div key={v.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5 text-xs">
                 <div>
-                  <p className="font-semibold text-stone-900">{v.request_type}</p>
-                  <p className="text-stone-500">{v.reason || "No reason note provided."}</p>
+                  <p className="font-semibold">{v.request_type}</p>
+                  <p className="opacity-65">{v.reason || "No reason note provided."}</p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="rounded-full bg-stone-100 px-2.5 py-0.5 font-semibold">{v.status}</span>
+                  <span className="rounded-full bg-[#C9A45C]/15 px-2.5 py-0.5 font-semibold">{v.status}</span>
                   {v.status === "PENDING" && (
                     <>
                       <button
@@ -252,16 +252,16 @@ export function FamilyAdminExtras({ familyId }: { familyId: string }) {
 
       {/* Recoverable 30-Day Trash */}
       <section className="card space-y-3 p-6 lg:col-span-2">
-        <h2 className="font-bold text-stone-900">Deleted Members Trash (Recoverable)</h2>
+        <h2 className="font-serif text-base font-semibold">Deleted Members Trash (Recoverable)</h2>
         {trash.length === 0 ? (
-          <p className="text-xs text-stone-400">Trash is empty.</p>
+          <p className="text-xs opacity-60">Trash is empty.</p>
         ) : (
-          <div className="divide-y divide-stone-100">
+          <div className="divide-y divide-[#EAE3D3]">
             {trash.map((m) => (
               <div key={m.id} className="flex items-center justify-between py-2.5 text-xs">
                 <div>
-                  <p className="font-semibold text-stone-900">{m.display_name}</p>
-                  <p className="text-stone-500">
+                  <p className="font-semibold">{m.display_name}</p>
+                  <p className="opacity-65">
                     Deleted {m.deleted_at ? new Date(m.deleted_at).toLocaleString() : "recently"}
                   </p>
                 </div>
@@ -288,12 +288,12 @@ export function FamilyAdminExtras({ familyId }: { familyId: string }) {
 
       {/* Audit Logs */}
       <section className="card space-y-3 p-6 lg:col-span-2">
-        <h2 className="flex items-center gap-2 font-bold text-stone-900">
-          <ShieldCheck className="h-4 w-4 text-brand-700" /> Family Audit Logs (Append-Only)
+        <h2 className="flex items-center gap-2 font-serif text-base font-semibold">
+          <ShieldCheck className="h-4 w-4 text-[#C9A45C]" /> Family Audit Logs (Append-Only)
         </h2>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-stone-200 text-stone-500">
+            <thead className="border-b opacity-70 rr-subtle-rule">
               <tr>
                 <th className="py-2 pr-4">Time</th>
                 <th className="py-2 pr-4">Action</th>
@@ -302,23 +302,23 @@ export function FamilyAdminExtras({ familyId }: { familyId: string }) {
                 <th className="py-2">IP</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-stone-100">
+            <tbody className="divide-y divide-[#EAE3D3]">
               {audits.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="py-4 text-stone-400">
+                  <td colSpan={5} className="py-4 opacity-60">
                     No audit records visible for your role.
                   </td>
                 </tr>
               ) : (
                 audits.slice(0, 20).map((a) => (
                   <tr key={a.id}>
-                    <td className="py-2 pr-4 whitespace-nowrap text-stone-500">
+                    <td className="py-2 pr-4 whitespace-nowrap opacity-65">
                       {new Date(a.created_at).toLocaleString()}
                     </td>
-                    <td className="py-2 pr-4 font-mono font-semibold text-stone-800">{a.action}</td>
-                    <td className="py-2 pr-4 text-stone-600">{a.target_type}</td>
-                    <td className="py-2 pr-4 text-stone-600">{a.actor_email || "System"}</td>
-                    <td className="py-2 font-mono text-stone-400">{a.ip_address || "—"}</td>
+                    <td className="py-2 pr-4 font-mono font-semibold">{a.action}</td>
+                    <td className="py-2 pr-4 opacity-80">{a.target_type}</td>
+                    <td className="py-2 pr-4 opacity-80">{a.actor_email || "System"}</td>
+                    <td className="py-2 font-mono opacity-60">{a.ip_address || "—"}</td>
                   </tr>
                 ))
               )}

@@ -4,6 +4,20 @@ All notable changes to **FAMILY TREE BRANCH** will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Semantic Versioning.
 
+## [2.5.0-roots-relics-ui-complete] - 2026-12-30
+
+### Added & Polished
+- Completed **ROOTS & RELICS** heritage styling on remaining inner web components:
+  - `web/src/components/FamilyTreeCanvas.tsx` (forest-green/cream/gold node cards, dark-mode CSS vars, `Compass` focus icon replacing `Sparkles`, `#183B2D` parent edges, `#C9A45C` dashed spouse edges).
+  - `web/src/components/FamilyAdminExtras.tsx` (serif headings, muted gold accents, dark-mode-safe dividers for Branches, RBAC Roles, Verification Queue, Trash, and Audit Logs).
+- Rebranded **Flutter Android app** (`mobile/`) to **ROOTS & RELICS** (`theme.dart`, `main.dart`, `login_screen.dart`, `dashboard_screen.dart`, `test/smoke_test.dart`) with Deep Forest Green `#183B2D`, Warm Cream `#F7F0E3`, Limestone `#EAE3D3`, and Muted Gold `#C9A45C`.
+
+### Verified
+- `npm --prefix web run typecheck`: `0 errors`.
+- `flutter analyze --no-fatal-infos`: `0 errors, 0 warnings` (10 Flutter 3.47+ info-level deprecation notices).
+- `flutter test`: **`All tests passed!`** (`App launches on Login screen with privacy notice`).
+- Zero `FAMILY TREE BRANCH` strings left in `mobile/lib/`.
+
 ## [2.4.0-roots-relics-full-web-redesign] - 2026-12-30
 
 ### Added & Redesigned

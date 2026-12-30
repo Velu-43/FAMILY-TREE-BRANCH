@@ -64,18 +64,49 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Icon(Icons.account_tree_rounded, size: 52, color: AppTheme.brandPrimary),
-                  const SizedBox(height: 12),
-                  const Text(
-                    'FAMILY TREE BRANCH',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                  Center(
+                    child: Container(
+                      width: 68,
+                      height: 68,
+                      decoration: BoxDecoration(
+                        color: AppTheme.brandPrimary,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: AppTheme.heritageGold, width: 1.5),
+                      ),
+                      child: const Icon(
+                        Icons.park_outlined,
+                        size: 36,
+                        color: AppTheme.heritageGold,
+                      ),
+                    ),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'ROOTS & RELICS',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 2.0,
+                      color: AppTheme.brandPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'Family Tree Management System',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: AppTheme.heritageGold,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.8,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
                   const Text(
                     'Living members stay private by default.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.black54, fontSize: 13),
+                    style: TextStyle(color: Color(0xFF5B6258), fontSize: 12),
                   ),
                   const SizedBox(height: 28),
                   TextField(
