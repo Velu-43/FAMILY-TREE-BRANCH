@@ -1,3 +1,6 @@
+import csv
+import io
+
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -130,13 +133,65 @@ def _export_gedcom(family: Family, members: list[Member], rels: list[Relationshi
     return "\n".join(lines) + "\n"
 
 
+def _csv_safe(value) -> str:
+    """Prevent CSV formula injection in Excel/Sheets by prefixing risky leading chars."""
+    text = "" if value is None else str(value)
+    if text and text[0] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + text
+    return text
+
+
+def _export_csv(members: list[Member]) -> str:
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(
+        [
+            "id",
+            "display_name",
+            "given_name",
+            "family_name",
+            "initials",
+            "gender",
+            "is_living",
+            "is_minor",
+            "birth_year",
+            "death_year",
+            "birth_date_precision",
+            "default_visibility",
+            "occupation",
+        ]
+    )
+    for m in members:
+        writer.writerow(
+            [
+                _csv_safe(m.id),
+                _csv_safe(m.display_name),
+                _csv_safe(m.given_name),
+                _csv_safe(m.family_name),
+                _csv_safe(m.initials),
+                _csv_safe(m.gender),
+                m.is_living,
+                m.is_minor,
+                _csv_safe(m.birth_year),
+                _csv_safe(m.death_year),
+                _csv_safe(m.birth_date_precision),
+                _csv_safe(m.default_visibility),
+                _csv_safe(m.occupation),
+            ]
+        )
+    return buf.getvalue()
+
+
 class FamilyExportView(APIView):
     def post(self, request, family_id):
         if not has_family_permission(request.user, family_id, "export.run"):
             raise PermissionDenied("Only admins or owners can export family data.")
         fmt = str(request.data.get("format", "JSON")).upper()
-        if fmt not in ("JSON", "GEDCOM"):
-            return Response({"error": {"code": "INVALID_FORMAT", "message": "Supported: JSON, GEDCOM."}}, status=400)
+        if fmt not in ("JSON", "GEDCOM", "CSV"):
+            return Response(
+                {"error": {"code": "INVALID_FORMAT", "message": "Supported: JSON, GEDCOM, CSV."}},
+                status=400,
+            )
 
         family = get_object_or_404(Family, id=family_id)
         member_ids = FamilyMembership.objects.filter(
@@ -158,6 +213,12 @@ class FamilyExportView(APIView):
             ged = _export_gedcom(family, members, rels)
             resp = HttpResponse(ged, content_type="text/plain; charset=utf-8")
             resp["Content-Disposition"] = f'attachment; filename="{family.slug}.ged"'
+            return resp
+
+        if fmt == "CSV":
+            csv_data = _export_csv(members)
+            resp = HttpResponse(csv_data, content_type="text/csv; charset=utf-8")
+            resp["Content-Disposition"] = f'attachment; filename="{family.slug}-members.csv"'
             return resp
 
         return Response(

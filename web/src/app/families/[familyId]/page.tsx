@@ -74,6 +74,8 @@ export default function FamilyDashboardPage() {
   const [eventDate, setEventDate] = useState("");
   const [eventVenue, setEventVenue] = useState("");
   const [searchQ, setSearchQ] = useState("");
+  const [filterLiving, setFilterLiving] = useState("");
+  const [filterDecade, setFilterDecade] = useState("");
   const [gedcomText, setGedcomText] = useState("");
   const [gedcomPreview, setGedcomPreview] = useState<{
     individuals_count: number;
@@ -85,10 +87,14 @@ export default function FamilyDashboardPage() {
 
   const loadAll = useCallback(async () => {
     try {
+      const memberParams = new URLSearchParams();
+      if (searchQ) memberParams.set("q", searchQ);
+      if (filterLiving) memberParams.set("is_living", filterLiving);
+      if (filterDecade) memberParams.set("birth_decade", filterDecade);
       const [fam, st, mem] = await Promise.all([
         apiFetch<{ name: string }>(`/families/${familyId}`),
         apiFetch<Stats>(`/families/${familyId}/dashboard-stats`),
-        apiFetch<{ results: Member[] }>(`/families/${familyId}/members?q=${encodeURIComponent(searchQ)}`),
+        apiFetch<{ results: Member[] }>(`/families/${familyId}/members?${memberParams.toString()}`),
       ]);
       setFamilyName(fam.name);
       setStats(st);
@@ -111,7 +117,7 @@ export default function FamilyDashboardPage() {
       if (err instanceof ApiError && err.status === 401) router.push("/login");
       else setError(err instanceof ApiError ? err.message : "Failed to load family.");
     }
-  }, [familyId, router, searchQ]);
+  }, [familyId, router, searchQ, filterLiving, filterDecade]);
 
   useEffect(() => {
     loadAll();
@@ -183,7 +189,7 @@ export default function FamilyDashboardPage() {
     }
   };
 
-  const handleExport = async (format: "JSON" | "GEDCOM") => {
+  const handleExport = async (format: "JSON" | "GEDCOM" | "CSV") => {
     try {
       const token = typeof window !== "undefined" ? sessionStorage.getItem("ftb_access") : null;
       const resp = await fetch(`${API_BASE}/families/${familyId}/exports`, {
@@ -200,7 +206,8 @@ export default function FamilyDashboardPage() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `family-tree-export.${format === "GEDCOM" ? "ged" : "json"}`;
+      const ext = format === "GEDCOM" ? "ged" : format === "CSV" ? "csv" : "json";
+      a.download = `family-tree-export.${ext}`;
       a.click();
       URL.revokeObjectURL(url);
     } catch {
@@ -218,6 +225,9 @@ export default function FamilyDashboardPage() {
             <p className="text-sm text-stone-500">Family workspace, archive, and privacy controls</p>
           </div>
           <div className="flex flex-wrap gap-2">
+            <Link href={`/families/${familyId}/relationships`} className="btn-secondary">
+              Evidence &amp; History
+            </Link>
             <Link href={`/families/${familyId}/archive`} className="btn-secondary">
               Media Archive
             </Link>
@@ -270,12 +280,33 @@ export default function FamilyDashboardPage() {
 
         {tab === "members" && (
           <div className="space-y-4">
-            <input
-              value={searchQ}
-              onChange={(e) => setSearchQ(e.target.value)}
-              placeholder="Search members (supports Tamil / Hindi / English names)..."
-              className="input-field max-w-md"
-            />
+            <div className="flex flex-wrap gap-3">
+              <input
+                value={searchQ}
+                onChange={(e) => setSearchQ(e.target.value)}
+                placeholder="Search members (Tamil / Hindi / English names)..."
+                className="input-field max-w-sm flex-1"
+              />
+              <select
+                value={filterLiving}
+                onChange={(e) => setFilterLiving(e.target.value)}
+                className="input-field w-40 text-sm"
+              >
+                <option value="">All Status</option>
+                <option value="true">Living</option>
+                <option value="false">Deceased</option>
+              </select>
+              <select
+                value={filterDecade}
+                onChange={(e) => setFilterDecade(e.target.value)}
+                className="input-field w-40 text-sm"
+              >
+                <option value="">Any Decade</option>
+                {[1900, 1910, 1920, 1930, 1940, 1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020].map((d) => (
+                  <option key={d} value={String(d)}>{d}s</option>
+                ))}
+              </select>
+            </div>
             <div className="card divide-y divide-stone-100">
               {members.map((m) => (
                 <Link
@@ -368,6 +399,9 @@ export default function FamilyDashboardPage() {
                 </button>
                 <button type="button" onClick={() => handleExport("JSON")} className="btn-secondary text-xs">
                   <Download className="h-4 w-4" /> Export JSON
+                </button>
+                <button type="button" onClick={() => handleExport("CSV")} className="btn-secondary text-xs">
+                  <Download className="h-4 w-4" /> Export CSV
                 </button>
               </div>
               {inviteToken && (

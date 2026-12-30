@@ -4,6 +4,21 @@ All notable changes to **FAMILY TREE BRANCH** will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Semantic Versioning.
 
+## [1.1.0-csv-evidence-and-filters] - 2026-12-30
+
+### Added
+- Added **CSV member export** (`POST /api/v1/families/{id}/exports`, `format="CSV"`) with Excel/Sheets **formula-injection protection** (neutralizes leading `=`, `+`, `-`, `@`, `\t`, `\r`) and wired **Export CSV** button in the Admin tab.
+- Built **Relationship Evidence & History Page** (`/families/[familyId]/relationships`) with evidence citation attachment (`ORAL_HISTORY`, `FAMILY_RECORD`, `PHOTO`, `CERTIFICATE`, `PUBLIC_ARCHIVE`), admin verification requests, and immutable `RelationshipHistory` viewer.
+- Added **advanced member filters** (Living/Deceased status + Birth Decade 1900s–2020s) on the Family Dashboard **Members** tab.
+- Added `test_csv_export_formula_injection_safe_and_member_filters` in `backend/tests/test_media_gedcom_and_network.py`.
+
+### Fixed
+- Added autouse `cache.clear()` fixture (`backend/tests/conftest.py`) so real DRF throttles stay enabled while isolating rate-limit counters between tests.
+- Hardened `scripts/check-all.ps1` with explicit `$LASTEXITCODE` checks after every step so PowerShell 5.1 never masks a failed native command.
+
+### Verified
+- `scripts\check-all.ps1`: `0 issues`, `No changes detected`, **`12 passed in 4.23s`**, `ruff: All checks passed!`, `tsc: 0 errors`, `next build: 16/16 routes compiled in 4.1s`.
+
 ## [1.0.2-launch-automation] - 2026-12-29
 
 ### Added

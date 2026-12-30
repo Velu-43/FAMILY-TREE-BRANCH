@@ -190,3 +190,34 @@ def test_seed_demo_family_command_and_public_tamil_search():
     c.credentials(HTTP_AUTHORIZATION=f"Bearer {tok}")
     fams = c.get("/api/v1/families").data["results"]
     assert fams[0]["member_count"] == 9
+
+
+@pytest.mark.django_db
+def test_csv_export_formula_injection_safe_and_member_filters():
+    c = _reg_auth("csv_owner@example.com", "CSV Owner")
+    fam_id = c.post("/api/v1/families", {"name": "CSV Family"}, format="json").data["id"]
+
+    c.post(
+        f"/api/v1/families/{fam_id}/members",
+        {
+            "display_name": "=CMD|'/C calc'!A0",
+            "is_living": False,
+            "birth_year": 1945,
+            "occupation": "+SUM(1,2)",
+        },
+        format="json",
+    )
+
+    resp = c.post(f"/api/v1/families/{fam_id}/exports", {"format": "CSV"}, format="json")
+    assert resp.status_code == 200
+    assert "text/csv" in resp["Content-Type"]
+    text = resp.content.decode("utf-8")
+    # Leading '=' and '+' MUST be neutralized with a leading single quote
+    assert "'=CMD" in text
+    assert "'+SUM" in text
+
+    # Advanced filters: deceased + 1940s decade
+    dec_res = c.get(f"/api/v1/families/{fam_id}/members?is_living=false&birth_decade=1940")
+    assert dec_res.status_code == 200
+    assert dec_res.data["count"] == 1
+    assert c.get(f"/api/v1/families/{fam_id}/members?birth_decade=1980").data["count"] == 0
