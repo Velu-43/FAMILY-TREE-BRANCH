@@ -4,6 +4,16 @@ All notable changes to **FAMILY TREE BRANCH** will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Semantic Versioning.
 
+## [2.0.0-final-local] - 2026-12-30
+
+### Added
+- Built dedicated **Advanced Family Search & Path Finder Page** (`/families/[familyId]/search`) with multi-script search, Living/Deceased, Decade, and Branch filters, plus step-by-step **"How Are They Related?"** path visualization.
+- Linked `/search` from the Family Dashboard header.
+- Regenerated `backend/openapi-schema.yaml` covering all latest endpoints (`CSV` export, `trash`, `restore`, `guardianships`, `stories/<id>`, `events/<id>`) with **0 `operationId` collisions**.
+
+### Verified
+- `scripts\check-all.ps1`: `0 issues`, `No changes detected`, **`15 passed in 2.13s`**, `ruff: All checks passed!`, `tsc: 0 errors`, `next build: 17/17 routes compiled in 4.7s`.
+
 ## [1.4.0-flutter-complete-scaffold] - 2026-12-30
 
 ### Added

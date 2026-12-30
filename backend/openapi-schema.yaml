@@ -679,6 +679,130 @@ paths:
               schema:
                 $ref: '#/components/schemas/FamilyEvent'
           description: ''
+  /api/v1/families/{family_id}/events/{event_id}:
+    get:
+      operationId: api_v1_families_events_retrieve
+      parameters:
+      - in: path
+        name: event_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      security:
+      - BearerOrCookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyEvent'
+          description: ''
+    put:
+      operationId: api_v1_families_events_update
+      parameters:
+      - in: path
+        name: event_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FamilyEvent'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FamilyEvent'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FamilyEvent'
+        required: true
+      security:
+      - BearerOrCookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyEvent'
+          description: ''
+    patch:
+      operationId: api_v1_families_events_partial_update
+      parameters:
+      - in: path
+        name: event_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedFamilyEvent'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedFamilyEvent'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedFamilyEvent'
+      security:
+      - BearerOrCookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyEvent'
+          description: ''
+    delete:
+      operationId: api_v1_families_events_destroy
+      parameters:
+      - in: path
+        name: event_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      security:
+      - BearerOrCookieJWT: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/families/{family_id}/events/{event_id}/rsvp:
     post:
       operationId: api_v1_families_events_rsvp_create
@@ -954,6 +1078,103 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/families/{family_id}/members/{member_id}/guardianships:
+    get:
+      operationId: api_v1_families_members_guardianships_list
+      description: Manage adult guardians for minor members (admins only for mutations).
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: member_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Members
+      security:
+      - BearerOrCookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Guardianship'
+          description: ''
+    post:
+      operationId: api_v1_families_members_guardianships_create
+      description: Manage adult guardians for minor members (admins only for mutations).
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: member_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Members
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Guardianship'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Guardianship'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Guardianship'
+      security:
+      - BearerOrCookieJWT: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Guardianship'
+          description: ''
+  /api/v1/families/{family_id}/members/{member_id}/guardianships/{guardianship_id}:
+    delete:
+      operationId: api_v1_families_members_guardianships_destroy
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: guardianship_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: member_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      security:
+      - BearerOrCookieJWT: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/families/{family_id}/members/{member_id}/names:
     get:
       operationId: api_v1_families_members_names_list
@@ -1031,6 +1252,34 @@ paths:
               schema:
                 $ref: '#/components/schemas/MemberName'
           description: ''
+  /api/v1/families/{family_id}/members/{member_id}/restore:
+    post:
+      operationId: api_v1_families_members_restore_create
+      description: Restores a soft-deleted member profile back into the family tree.
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: member_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Members
+      security:
+      - BearerOrCookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Member'
+          description: ''
   /api/v1/families/{family_id}/members/merge:
     post:
       operationId: api_v1_families_members_merge_create
@@ -1048,6 +1297,30 @@ paths:
       responses:
         '200':
           description: No response body
+  /api/v1/families/{family_id}/members/trash:
+    get:
+      operationId: api_v1_families_members_trash_retrieve
+      description: Lists soft-deleted member profiles (30-day recoverable trash) for
+        admins.
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Members
+      security:
+      - BearerOrCookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/v1/families/{family_id}/memberships:
     get:
       operationId: api_v1_families_memberships_list
@@ -1464,6 +1737,130 @@ paths:
               schema:
                 $ref: '#/components/schemas/FamilyStory'
           description: ''
+  /api/v1/families/{family_id}/stories/{story_id}:
+    get:
+      operationId: api_v1_families_stories_retrieve
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: story_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      security:
+      - BearerOrCookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyStory'
+          description: ''
+    put:
+      operationId: api_v1_families_stories_update
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: story_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FamilyStory'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FamilyStory'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FamilyStory'
+        required: true
+      security:
+      - BearerOrCookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyStory'
+          description: ''
+    patch:
+      operationId: api_v1_families_stories_partial_update
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: story_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedFamilyStory'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedFamilyStory'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedFamilyStory'
+      security:
+      - BearerOrCookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyStory'
+          description: ''
+    delete:
+      operationId: api_v1_families_stories_destroy
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: story_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      security:
+      - BearerOrCookieJWT: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/families/{family_id}/tree:
     get:
       operationId: api_v1_families_tree_retrieve
@@ -2519,6 +2916,49 @@ components:
         * `FEMALE` - Female
         * `OTHER` - Other
         * `UNKNOWN` - Prefer not to say / Unknown
+    Guardianship:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        ward_member:
+          type: string
+          format: uuid
+          readOnly: true
+        guardian_user:
+          type: string
+          format: uuid
+          readOnly: true
+        guardian_email:
+          type: string
+          format: email
+          writeOnly: true
+        guardian_email_display:
+          type: string
+          readOnly: true
+        guardian_name:
+          type: string
+          readOnly: true
+        relation_label:
+          type: string
+          maxLength: 60
+        is_verified:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - guardian_email_display
+      - guardian_name
+      - guardian_user
+      - id
+      - is_verified
+      - ward_member
     Login:
       type: object
       properties:
@@ -3078,6 +3518,41 @@ components:
           type: string
           format: date-time
           readOnly: true
+    PatchedFamilyEvent:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        family:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+          maxLength: 200
+        event_type:
+          $ref: '#/components/schemas/EventTypeEnum'
+        description:
+          type: string
+        starts_at:
+          type: string
+          format: date-time
+        venue:
+          type: string
+          maxLength: 255
+        visibility:
+          type: string
+          maxLength: 24
+        going_count:
+          type: integer
+          readOnly: true
+          default: 0
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
     PatchedFamilyMembership:
       type: object
       properties:
@@ -3124,6 +3599,48 @@ components:
           type: string
           maxLength: 24
         joined_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedFamilyStory:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        family:
+          type: string
+          format: uuid
+          readOnly: true
+        author_name:
+          type: string
+          readOnly: true
+          default: Unknown
+        title:
+          type: string
+          maxLength: 200
+        body_markdown:
+          type: string
+        lang_code:
+          type: string
+          maxLength: 12
+        era_year:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+        visibility:
+          type: string
+          maxLength: 24
+        status:
+          $ref: '#/components/schemas/FamilyStoryStatusEnum'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
           type: string
           format: date-time
           readOnly: true

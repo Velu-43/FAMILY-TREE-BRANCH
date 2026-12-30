@@ -238,6 +238,9 @@ export default function FamilyDashboardPage() {
             <p className="text-sm text-stone-500">Family workspace, archive, and privacy controls</p>
           </div>
           <div className="flex flex-wrap gap-2">
+            <Link href={`/families/${familyId}/search`} className="btn-secondary">
+              Search
+            </Link>
             <Link href={`/families/${familyId}/relationships`} className="btn-secondary">
               Evidence &amp; History
             </Link>

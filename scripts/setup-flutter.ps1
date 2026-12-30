@@ -1,4 +1,4 @@
-﻿# Checks Flutter SDK, installs packages, analyzes, tests, and builds debug APK.
+# Checks Flutter SDK, installs packages, analyzes, tests, and builds debug APK.
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $PSScriptRoot
 $Mobile = Join-Path $Root "mobile"
