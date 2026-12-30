@@ -17,8 +17,9 @@ from apps.roles.policies import (
     has_family_permission,
 )
 
-from .models import Member, MemberName, Place, normalize_search_text
+from .models import Guardianship, Member, MemberName, Place, normalize_search_text
 from .serializers import (
+    GuardianshipSerializer,
     MemberNameSerializer,
     MemberSerializer,
     PlaceSerializer,
@@ -266,6 +267,80 @@ class FamilyMemberMergeView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
         return Response(MemberSerializer(kept).data)
+
+
+class MemberGuardianshipListCreateView(APIView):
+    """Manage adult guardians for minor members (admins only for mutations)."""
+
+    @extend_schema(responses={200: GuardianshipSerializer(many=True)}, tags=["Members"])
+    def get(self, request, family_id, member_id):
+        if not FamilyMembership.objects.filter(family_id=family_id, member_id=member_id).exists():
+            raise PermissionDenied("Member does not belong to this family.")
+        member = get_object_or_404(Member, id=member_id)
+        if not VisibilityPolicyService.can_view_member(request.user, member, family_id):
+            raise PermissionDenied("Not authorized to view this member.")
+        qs = Guardianship.objects.filter(ward_member_id=member_id).select_related("guardian_user")
+        return Response(GuardianshipSerializer(qs, many=True).data)
+
+    @extend_schema(request=GuardianshipSerializer, responses={201: GuardianshipSerializer}, tags=["Members"])
+    def post(self, request, family_id, member_id):
+        from apps.accounts.models import User
+
+        if not has_family_permission(request.user, family_id, "family.manage"):
+            raise PermissionDenied("Only family owners or admins can assign guardians.")
+        if not FamilyMembership.objects.filter(family_id=family_id, member_id=member_id).exists():
+            raise PermissionDenied("Member does not belong to this family.")
+        member = get_object_or_404(Member, id=member_id)
+        if not member.is_minor:
+            return Response(
+                {"error": {"code": "NOT_A_MINOR", "message": "Guardianships apply only to minor members."}},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        email = str(request.data.get("guardian_email", "")).lower().strip()
+        guardian_user = User.objects.filter(email=email, is_active=True).first()
+        if not guardian_user:
+            return Response(
+                {"error": {"code": "GUARDIAN_NOT_FOUND", "message": "No active user found with that email."}},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if not get_active_membership(guardian_user, family_id):
+            return Response(
+                {"error": {"code": "GUARDIAN_NOT_MEMBER", "message": "Guardian must be an active member of this family."}},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        relation_label = str(request.data.get("relation_label", "Parent / Legal Guardian"))[:60]
+        g, _ = Guardianship.objects.update_or_create(
+            ward_member=member,
+            guardian_user=guardian_user,
+            defaults={"relation_label": relation_label, "is_verified": True},
+        )
+        log_audit_event(
+            action="member.guardian_assigned",
+            target_type="Guardianship",
+            target_id=g.id,
+            family_id=family_id,
+            actor=request.user,
+            metadata={"ward_member_id": str(member.id), "guardian_email": guardian_user.email},
+            request=request,
+        )
+        return Response(GuardianshipSerializer(g).data, status=status.HTTP_201_CREATED)
+
+
+class MemberGuardianshipDeleteView(APIView):
+    def delete(self, request, family_id, member_id, guardianship_id):
+        if not has_family_permission(request.user, family_id, "family.manage"):
+            raise PermissionDenied("Only family owners or admins can remove guardians.")
+        g = get_object_or_404(Guardianship, id=guardianship_id, ward_member_id=member_id)
+        g.delete()
+        log_audit_event(
+            action="member.guardian_removed",
+            target_type="Guardianship",
+            target_id=guardianship_id,
+            family_id=family_id,
+            actor=request.user,
+            request=request,
+        )
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class PublicDeceasedSearchView(APIView):

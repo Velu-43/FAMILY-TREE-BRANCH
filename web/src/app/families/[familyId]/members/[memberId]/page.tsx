@@ -15,6 +15,14 @@ interface MemberName {
   full_name: string;
 }
 
+interface GuardianRow {
+  id: string;
+  guardian_email_display: string | null;
+  guardian_name: string | null;
+  relation_label: string;
+  is_verified: boolean;
+}
+
 interface MemberDetail {
   id: string;
   display_name: string;
@@ -42,6 +50,9 @@ export default function MemberDetailPage() {
   const [altName, setAltName] = useState("");
   const [altLang, setAltLang] = useState("ta");
   const [altType, setAltType] = useState("NATIVE_SCRIPT");
+  const [guardians, setGuardians] = useState<GuardianRow[]>([]);
+  const [guardianEmail, setGuardianEmail] = useState("");
+  const [guardianLabel, setGuardianLabel] = useState("Parent / Legal Guardian");
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
 
@@ -49,6 +60,14 @@ export default function MemberDetailPage() {
     try {
       const data = await apiFetch<MemberDetail>(`/families/${familyId}/members/${memberId}`);
       setMember(data);
+      if (data.is_minor) {
+        const gList = await apiFetch<GuardianRow[]>(
+          `/families/${familyId}/members/${memberId}/guardianships`
+        ).catch(() => []);
+        setGuardians(Array.isArray(gList) ? gList : []);
+      } else {
+        setGuardians([]);
+      }
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) router.push("/login");
       else setError(err instanceof ApiError ? err.message : "Could not load member profile.");
@@ -355,6 +374,84 @@ export default function MemberDetailPage() {
                   Add Name
                 </button>
               </form>
+
+              {member.is_minor && (
+                <div className="space-y-3 border-t border-stone-200 pt-4">
+                  <div className="flex items-center gap-2 font-bold text-stone-900">
+                    <Shield className="h-4 w-4 text-amber-600" /> Minor Guardians
+                  </div>
+                  <p className="text-xs text-stone-500">
+                    Assign verified adult family members who manage privacy &amp; consent for this minor.
+                  </p>
+                  <div className="space-y-2">
+                    {guardians.length === 0 ? (
+                      <p className="text-xs text-stone-400">No guardians assigned yet.</p>
+                    ) : (
+                      guardians.map((g) => (
+                        <div key={g.id} className="flex items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50/50 p-2.5 text-xs">
+                          <div className="min-w-0">
+                            <p className="truncate font-semibold text-stone-900">{g.guardian_name || g.guardian_email_display}</p>
+                            <p className="truncate text-stone-500">{g.relation_label}</p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              await apiFetch(`/families/${familyId}/members/${memberId}/guardianships/${g.id}`, {
+                                method: "DELETE",
+                              });
+                              setNotice("Guardian removed.");
+                              load();
+                            }}
+                            className="text-rose-700 hover:underline"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                  <form
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      setError("");
+                      setNotice("");
+                      try {
+                        await apiFetch(`/families/${familyId}/members/${memberId}/guardianships`, {
+                          method: "POST",
+                          body: JSON.stringify({
+                            guardian_email: guardianEmail.trim(),
+                            relation_label: guardianLabel.trim(),
+                          }),
+                        });
+                        setGuardianEmail("");
+                        setNotice("Guardian assigned.");
+                        load();
+                      } catch (err) {
+                        setError(err instanceof ApiError ? err.message : "Could not assign guardian.");
+                      }
+                    }}
+                    className="space-y-2"
+                  >
+                    <input
+                      type="email"
+                      required
+                      value={guardianEmail}
+                      onChange={(e) => setGuardianEmail(e.target.value)}
+                      placeholder="Guardian's account email"
+                      className="input-field py-2 text-xs"
+                    />
+                    <input
+                      value={guardianLabel}
+                      onChange={(e) => setGuardianLabel(e.target.value)}
+                      placeholder="Relation (e.g., Mother / Father)"
+                      className="input-field py-2 text-xs"
+                    />
+                    <button type="submit" className="btn-primary w-full py-2 text-xs">
+                      Assign Guardian
+                    </button>
+                  </form>
+                </div>
+              )}
             </aside>
           </div>
         )}

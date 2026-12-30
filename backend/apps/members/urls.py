@@ -6,6 +6,8 @@ from .views import (
     FamilyMemberMergeView,
     FamilyMemberRestoreView,
     FamilyMemberTrashListView,
+    MemberGuardianshipDeleteView,
+    MemberGuardianshipListCreateView,
     MemberNameListCreateView,
     PlaceListCreateView,
     PublicDeceasedSearchView,
@@ -43,5 +45,15 @@ urlpatterns = [
         "families/<uuid:family_id>/members/<uuid:member_id>/names",
         MemberNameListCreateView.as_view(),
         name="family-member-names",
+    ),
+    path(
+        "families/<uuid:family_id>/members/<uuid:member_id>/guardianships",
+        MemberGuardianshipListCreateView.as_view(),
+        name="family-member-guardianships",
+    ),
+    path(
+        "families/<uuid:family_id>/members/<uuid:member_id>/guardianships/<uuid:guardianship_id>",
+        MemberGuardianshipDeleteView.as_view(),
+        name="family-member-guardianship-delete",
     ),
 ]

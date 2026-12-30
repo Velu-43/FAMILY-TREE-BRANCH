@@ -86,3 +86,65 @@ def test_member_soft_delete_trash_and_restore():
     assert restored.status_code == 200
     assert restored.data["display_name"] == "Accidentally Removed"
     assert owner.get(f"/api/v1/families/{fam_id}/members/trash").data["count"] == 0
+
+
+@pytest.mark.django_db
+def test_minor_guardianship_controls_and_security():
+    owner = _reg_auth("guard_owner@example.com", "Guard Owner")
+    fam_id = owner.post("/api/v1/families", {"name": "Guardian Family"}, format="json").data["id"]
+    outsider = _reg_auth("guard_out@example.com", "Outsider")
+
+    adult = owner.post(
+        f"/api/v1/families/{fam_id}/members",
+        {"display_name": "Adult Relative", "is_minor": False},
+        format="json",
+    ).data["id"]
+    minor = owner.post(
+        f"/api/v1/families/{fam_id}/members",
+        {"display_name": "Minor Child", "is_minor": True, "birth_year": 2019},
+        format="json",
+    ).data["id"]
+
+    # Reject assigning guardian to non-minor
+    assert (
+        owner.post(
+            f"/api/v1/families/{fam_id}/members/{adult}/guardianships",
+            {"guardian_email": "guard_owner@example.com"},
+            format="json",
+        ).status_code
+        == 400
+    )
+
+    # Reject outsider user not in family
+    assert (
+        owner.post(
+            f"/api/v1/families/{fam_id}/members/{minor}/guardianships",
+            {"guardian_email": "guard_out@example.com"},
+            format="json",
+        ).status_code
+        == 400
+    )
+    assert (
+        outsider.post(
+            f"/api/v1/families/{fam_id}/members/{minor}/guardianships",
+            {"guardian_email": "guard_owner@example.com"},
+            format="json",
+        ).status_code
+        == 403
+    )
+
+    # Valid assignment & removal
+    assigned = owner.post(
+        f"/api/v1/families/{fam_id}/members/{minor}/guardianships",
+        {"guardian_email": "guard_owner@example.com", "relation_label": "Mother"},
+        format="json",
+    )
+    assert assigned.status_code == 201
+    gid = assigned.data["id"]
+    assert assigned.data["is_verified"] is True
+
+    listing = owner.get(f"/api/v1/families/{fam_id}/members/{minor}/guardianships")
+    assert listing.status_code == 200 and len(listing.data) == 1
+
+    assert owner.delete(f"/api/v1/families/{fam_id}/members/{minor}/guardianships/{gid}").status_code == 204
+    assert owner.get(f"/api/v1/families/{fam_id}/members/{minor}/guardianships").data == []

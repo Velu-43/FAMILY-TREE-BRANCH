@@ -73,6 +73,12 @@ export default function FamilyDashboardPage() {
   const [eventTitle, setEventTitle] = useState("");
   const [eventDate, setEventDate] = useState("");
   const [eventVenue, setEventVenue] = useState("");
+  const [editingStoryId, setEditingStoryId] = useState<string | null>(null);
+  const [editStoryTitle, setEditStoryTitle] = useState("");
+  const [editStoryBody, setEditStoryBody] = useState("");
+  const [editingEventId, setEditingEventId] = useState<string | null>(null);
+  const [editEventTitle, setEditEventTitle] = useState("");
+  const [editEventVenue, setEditEventVenue] = useState("");
   const [searchQ, setSearchQ] = useState("");
   const [filterLiving, setFilterLiving] = useState("");
   const [filterDecade, setFilterDecade] = useState("");
@@ -352,29 +358,82 @@ export default function FamilyDashboardPage() {
             <div className="space-y-4 lg:col-span-2">
               {stories.map((s) => (
                 <article key={s.id} className="card p-6">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <h3 className="text-lg font-bold text-stone-900">{s.title}</h3>
-                      <p className="text-xs text-stone-500">By {s.author_name}</p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        if (!confirm("Remove this story from the archive?")) return;
+                  {editingStoryId === s.id ? (
+                    <form
+                      onSubmit={async (e) => {
+                        e.preventDefault();
                         try {
-                          await apiFetch(`/families/${familyId}/stories/${s.id}`, { method: "DELETE" });
-                          setNotice("Story removed.");
+                          await apiFetch(`/families/${familyId}/stories/${s.id}`, {
+                            method: "PATCH",
+                            body: JSON.stringify({ title: editStoryTitle, body_markdown: editStoryBody }),
+                          });
+                          setEditingStoryId(null);
+                          setNotice("Story updated.");
                           loadAll();
                         } catch (err) {
-                          setError(err instanceof ApiError ? err.message : "Could not delete story.");
+                          setError(err instanceof ApiError ? err.message : "Could not update story.");
                         }
                       }}
-                      className="rounded-lg border border-stone-200 px-2.5 py-1 text-xs text-rose-700 hover:bg-rose-50"
+                      className="space-y-3"
                     >
-                      Delete
-                    </button>
-                  </div>
-                  <p className="mt-3 whitespace-pre-wrap text-sm text-stone-700">{s.body_markdown}</p>
+                      <input
+                        required
+                        value={editStoryTitle}
+                        onChange={(e) => setEditStoryTitle(e.target.value)}
+                        className="input-field"
+                      />
+                      <textarea
+                        required
+                        rows={4}
+                        value={editStoryBody}
+                        onChange={(e) => setEditStoryBody(e.target.value)}
+                        className="input-field"
+                      />
+                      <div className="flex gap-2">
+                        <button type="submit" className="btn-primary py-1.5 text-xs">Save</button>
+                        <button type="button" onClick={() => setEditingStoryId(null)} className="btn-secondary py-1.5 text-xs">Cancel</button>
+                      </div>
+                    </form>
+                  ) : (
+                    <>
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <h3 className="text-lg font-bold text-stone-900">{s.title}</h3>
+                          <p className="text-xs text-stone-500">By {s.author_name}</p>
+                        </div>
+                        <div className="flex gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingStoryId(s.id);
+                              setEditStoryTitle(s.title);
+                              setEditStoryBody(s.body_markdown);
+                            }}
+                            className="rounded-lg border border-stone-200 px-2.5 py-1 text-xs text-stone-700 hover:bg-stone-50"
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              if (!confirm("Remove this story from the archive?")) return;
+                              try {
+                                await apiFetch(`/families/${familyId}/stories/${s.id}`, { method: "DELETE" });
+                                setNotice("Story removed.");
+                                loadAll();
+                              } catch (err) {
+                                setError(err instanceof ApiError ? err.message : "Could not delete story.");
+                              }
+                            }}
+                            className="rounded-lg border border-stone-200 px-2.5 py-1 text-xs text-rose-700 hover:bg-rose-50"
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      </div>
+                      <p className="mt-3 whitespace-pre-wrap text-sm text-stone-700">{s.body_markdown}</p>
+                    </>
+                  )}
                 </article>
               ))}
             </div>
@@ -391,42 +450,92 @@ export default function FamilyDashboardPage() {
           <div className="grid gap-6 lg:grid-cols-3">
             <div className="space-y-4 lg:col-span-2">
               {events.map((ev) => (
-                <div key={ev.id} className="card flex flex-wrap items-center justify-between gap-3 p-5">
-                  <div>
-                    <h3 className="font-bold text-stone-900">{ev.title}</h3>
-                    <p className="text-xs text-stone-500">{new Date(ev.starts_at).toLocaleString()} · {ev.venue || "TBD"}</p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        await apiFetch(`/families/${familyId}/events/${ev.id}/rsvp`, {
-                          method: "POST",
-                          body: JSON.stringify({ response: "GOING" }),
-                        });
-                        loadAll();
-                      }}
-                      className="btn-secondary text-xs"
-                    >
-                      RSVP Going ({ev.going_count})
-                    </button>
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        if (!confirm("Delete this event?")) return;
+                <div key={ev.id} className="card p-5">
+                  {editingEventId === ev.id ? (
+                    <form
+                      onSubmit={async (e) => {
+                        e.preventDefault();
                         try {
-                          await apiFetch(`/families/${familyId}/events/${ev.id}`, { method: "DELETE" });
-                          setNotice("Event removed.");
+                          await apiFetch(`/families/${familyId}/events/${ev.id}`, {
+                            method: "PATCH",
+                            body: JSON.stringify({ title: editEventTitle, venue: editEventVenue }),
+                          });
+                          setEditingEventId(null);
+                          setNotice("Event updated.");
                           loadAll();
                         } catch (err) {
-                          setError(err instanceof ApiError ? err.message : "Could not delete event.");
+                          setError(err instanceof ApiError ? err.message : "Could not update event.");
                         }
                       }}
-                      className="rounded-lg border border-stone-200 px-2.5 py-2 text-xs text-rose-700 hover:bg-rose-50"
+                      className="space-y-2.5"
                     >
-                      Delete
-                    </button>
-                  </div>
+                      <input
+                        required
+                        value={editEventTitle}
+                        onChange={(e) => setEditEventTitle(e.target.value)}
+                        className="input-field py-2 text-sm"
+                      />
+                      <input
+                        value={editEventVenue}
+                        onChange={(e) => setEditEventVenue(e.target.value)}
+                        placeholder="Venue / City"
+                        className="input-field py-2 text-sm"
+                      />
+                      <div className="flex gap-2">
+                        <button type="submit" className="btn-primary py-1.5 text-xs">Save</button>
+                        <button type="button" onClick={() => setEditingEventId(null)} className="btn-secondary py-1.5 text-xs">Cancel</button>
+                      </div>
+                    </form>
+                  ) : (
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <h3 className="font-bold text-stone-900">{ev.title}</h3>
+                        <p className="text-xs text-stone-500">{new Date(ev.starts_at).toLocaleString()} · {ev.venue || "TBD"}</p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await apiFetch(`/families/${familyId}/events/${ev.id}/rsvp`, {
+                              method: "POST",
+                              body: JSON.stringify({ response: "GOING" }),
+                            });
+                            loadAll();
+                          }}
+                          className="btn-secondary text-xs"
+                        >
+                          RSVP Going ({ev.going_count})
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingEventId(ev.id);
+                            setEditEventTitle(ev.title);
+                            setEditEventVenue(ev.venue);
+                          }}
+                          className="rounded-lg border border-stone-200 px-2.5 py-2 text-xs text-stone-700 hover:bg-stone-50"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            if (!confirm("Delete this event?")) return;
+                            try {
+                              await apiFetch(`/families/${familyId}/events/${ev.id}`, { method: "DELETE" });
+                              setNotice("Event removed.");
+                              loadAll();
+                            } catch (err) {
+                              setError(err instanceof ApiError ? err.message : "Could not delete event.");
+                            }
+                          }}
+                          className="rounded-lg border border-stone-200 px-2.5 py-2 text-xs text-rose-700 hover:bg-rose-50"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>

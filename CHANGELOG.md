@@ -4,6 +4,17 @@ All notable changes to **FAMILY TREE BRANCH** will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Semantic Versioning.
 
+## [1.3.0-guardianship-and-inline-edit] - 2026-12-30
+
+### Added
+- Added **Minor Guardianship API** (`GET/POST /families/{id}/members/{member_id}/guardianships`, `DELETE /.../{guardianship_id}`) enforcing `is_minor=True`, active family-member check, admin-only mutations, and audit logging.
+- Added **Minor Guardians** management panel on the Member Detail page (`/families/[familyId]/members/[memberId]`) shown when `is_minor=True`.
+- Added **inline Edit forms** for **Stories** and **Events** on the Family Dashboard wired to `PATCH /stories/{id}` and `PATCH /events/{id}`.
+- Added `test_minor_guardianship_controls_and_security` in `backend/tests/test_content_and_trash.py`.
+
+### Verified
+- `scripts\check-all.ps1`: `0 issues`, `No changes detected`, **`15 passed in 2.34s`**, `ruff: All checks passed!`, `tsc: 0 errors`, `next build: 16/16 routes compiled in 4.2s`.
+
 ## [1.2.0-content-crud-branch-trash] - 2026-12-30
 
 ### Added

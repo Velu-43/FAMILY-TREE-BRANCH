@@ -98,7 +98,25 @@ class PublicDeceasedMemberSerializer(serializers.ModelSerializer):
 
 
 class GuardianshipSerializer(serializers.ModelSerializer):
+    guardian_email = serializers.EmailField(write_only=True, required=False)
+    guardian_email_display = serializers.CharField(
+        source="guardian_user.email", read_only=True, default=None
+    )
+    guardian_name = serializers.CharField(
+        source="guardian_user.full_name", read_only=True, default=None
+    )
+
     class Meta:
         model = Guardianship
-        fields = ["id", "ward_member", "guardian_user", "relation_label", "is_verified", "created_at"]
-        read_only_fields = ["id", "is_verified", "created_at"]
+        fields = [
+            "id",
+            "ward_member",
+            "guardian_user",
+            "guardian_email",
+            "guardian_email_display",
+            "guardian_name",
+            "relation_label",
+            "is_verified",
+            "created_at",
+        ]
+        read_only_fields = ["id", "ward_member", "guardian_user", "is_verified", "created_at"]
