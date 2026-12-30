@@ -4,6 +4,8 @@ from .views import (
     FamilyMemberDetailView,
     FamilyMemberListCreateView,
     FamilyMemberMergeView,
+    FamilyMemberRestoreView,
+    FamilyMemberTrashListView,
     MemberNameListCreateView,
     PlaceListCreateView,
     PublicDeceasedSearchView,
@@ -18,6 +20,11 @@ urlpatterns = [
         name="family-members",
     ),
     path(
+        "families/<uuid:family_id>/members/trash",
+        FamilyMemberTrashListView.as_view(),
+        name="family-members-trash",
+    ),
+    path(
         "families/<uuid:family_id>/members/merge",
         FamilyMemberMergeView.as_view(),
         name="family-members-merge",
@@ -26,6 +33,11 @@ urlpatterns = [
         "families/<uuid:family_id>/members/<uuid:member_id>",
         FamilyMemberDetailView.as_view(),
         name="family-member-detail",
+    ),
+    path(
+        "families/<uuid:family_id>/members/<uuid:member_id>/restore",
+        FamilyMemberRestoreView.as_view(),
+        name="family-member-restore",
     ),
     path(
         "families/<uuid:family_id>/members/<uuid:member_id>/names",

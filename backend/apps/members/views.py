@@ -195,6 +195,55 @@ class MemberNameListCreateView(generics.ListCreateAPIView):
         serializer.save(member_id=self.kwargs["member_id"])
 
 
+class FamilyMemberTrashListView(APIView):
+    """Lists soft-deleted member profiles (30-day recoverable trash) for admins."""
+
+    @extend_schema(responses={200: OpenApiTypes.OBJECT}, tags=["Members"])
+    def get(self, request, family_id):
+        if not has_family_permission(request.user, family_id, "member.delete"):
+            raise PermissionDenied("Only admins can view deleted members.")
+        member_ids = FamilyMembership.all_objects.filter(
+            family_id=family_id, member__isnull=False
+        ).values_list("member_id", flat=True)
+        deleted = Member.all_objects.filter(id__in=member_ids, is_deleted=True).order_by("-deleted_at")
+        return Response(
+            {
+                "count": deleted.count(),
+                "results": [
+                    {
+                        "id": str(m.id),
+                        "display_name": m.display_name,
+                        "deleted_at": m.deleted_at.isoformat() if m.deleted_at else None,
+                    }
+                    for m in deleted
+                ],
+            }
+        )
+
+
+class FamilyMemberRestoreView(APIView):
+    """Restores a soft-deleted member profile back into the family tree."""
+
+    @extend_schema(request=OpenApiTypes.NONE, responses={200: MemberSerializer}, tags=["Members"])
+    def post(self, request, family_id, member_id):
+        if not has_family_permission(request.user, family_id, "member.delete"):
+            raise PermissionDenied("Only admins can restore deleted members.")
+        if not FamilyMembership.all_objects.filter(family_id=family_id, member_id=member_id).exists():
+            raise PermissionDenied("Member does not belong to this family.")
+        member = get_object_or_404(Member.all_objects, id=member_id, is_deleted=True)
+        member.restore()
+        Family.objects.get(id=family_id).bump_tree_version()
+        log_audit_event(
+            action="member.restored",
+            target_type="Member",
+            target_id=member.id,
+            family_id=family_id,
+            actor=request.user,
+            request=request,
+        )
+        return Response(MemberSerializer(member).data)
+
+
 class FamilyMemberMergeView(APIView):
     def post(self, request, family_id):
         if not has_family_permission(request.user, family_id, "member.merge"):

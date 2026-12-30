@@ -76,6 +76,8 @@ export default function FamilyDashboardPage() {
   const [searchQ, setSearchQ] = useState("");
   const [filterLiving, setFilterLiving] = useState("");
   const [filterDecade, setFilterDecade] = useState("");
+  const [filterBranch, setFilterBranch] = useState("");
+  const [branches, setBranches] = useState<{ id: string; name: string }[]>([]);
   const [gedcomText, setGedcomText] = useState("");
   const [gedcomPreview, setGedcomPreview] = useState<{
     individuals_count: number;
@@ -91,14 +93,19 @@ export default function FamilyDashboardPage() {
       if (searchQ) memberParams.set("q", searchQ);
       if (filterLiving) memberParams.set("is_living", filterLiving);
       if (filterDecade) memberParams.set("birth_decade", filterDecade);
-      const [fam, st, mem] = await Promise.all([
+      if (filterBranch) memberParams.set("branch_id", filterBranch);
+      const [fam, st, mem, br] = await Promise.all([
         apiFetch<{ name: string }>(`/families/${familyId}`),
         apiFetch<Stats>(`/families/${familyId}/dashboard-stats`),
         apiFetch<{ results: Member[] }>(`/families/${familyId}/members?${memberParams.toString()}`),
+        apiFetch<{ id: string; name: string }[] | { results?: { id: string; name: string }[] }>(
+          `/families/${familyId}/branches`
+        ),
       ]);
       setFamilyName(fam.name);
       setStats(st);
       setMembers(mem.results || []);
+      setBranches(Array.isArray(br) ? br : br.results || []);
 
       const [stList, evList] = await Promise.all([
         apiFetch<{ results?: Story[] } | Story[]>(`/families/${familyId}/stories`),
@@ -117,7 +124,7 @@ export default function FamilyDashboardPage() {
       if (err instanceof ApiError && err.status === 401) router.push("/login");
       else setError(err instanceof ApiError ? err.message : "Failed to load family.");
     }
-  }, [familyId, router, searchQ, filterLiving, filterDecade]);
+  }, [familyId, router, searchQ, filterLiving, filterDecade, filterBranch]);
 
   useEffect(() => {
     loadAll();
@@ -306,6 +313,16 @@ export default function FamilyDashboardPage() {
                   <option key={d} value={String(d)}>{d}s</option>
                 ))}
               </select>
+              <select
+                value={filterBranch}
+                onChange={(e) => setFilterBranch(e.target.value)}
+                className="input-field w-44 text-sm"
+              >
+                <option value="">All Branches</option>
+                {branches.map((b) => (
+                  <option key={b.id} value={b.id}>{b.name}</option>
+                ))}
+              </select>
             </div>
             <div className="card divide-y divide-stone-100">
               {members.map((m) => (
@@ -335,8 +352,28 @@ export default function FamilyDashboardPage() {
             <div className="space-y-4 lg:col-span-2">
               {stories.map((s) => (
                 <article key={s.id} className="card p-6">
-                  <h3 className="text-lg font-bold text-stone-900">{s.title}</h3>
-                  <p className="text-xs text-stone-500">By {s.author_name}</p>
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <h3 className="text-lg font-bold text-stone-900">{s.title}</h3>
+                      <p className="text-xs text-stone-500">By {s.author_name}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        if (!confirm("Remove this story from the archive?")) return;
+                        try {
+                          await apiFetch(`/families/${familyId}/stories/${s.id}`, { method: "DELETE" });
+                          setNotice("Story removed.");
+                          loadAll();
+                        } catch (err) {
+                          setError(err instanceof ApiError ? err.message : "Could not delete story.");
+                        }
+                      }}
+                      className="rounded-lg border border-stone-200 px-2.5 py-1 text-xs text-rose-700 hover:bg-rose-50"
+                    >
+                      Delete
+                    </button>
+                  </div>
                   <p className="mt-3 whitespace-pre-wrap text-sm text-stone-700">{s.body_markdown}</p>
                 </article>
               ))}
@@ -354,24 +391,42 @@ export default function FamilyDashboardPage() {
           <div className="grid gap-6 lg:grid-cols-3">
             <div className="space-y-4 lg:col-span-2">
               {events.map((ev) => (
-                <div key={ev.id} className="card flex items-center justify-between p-5">
+                <div key={ev.id} className="card flex flex-wrap items-center justify-between gap-3 p-5">
                   <div>
                     <h3 className="font-bold text-stone-900">{ev.title}</h3>
                     <p className="text-xs text-stone-500">{new Date(ev.starts_at).toLocaleString()} · {ev.venue || "TBD"}</p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      await apiFetch(`/families/${familyId}/events/${ev.id}/rsvp`, {
-                        method: "POST",
-                        body: JSON.stringify({ response: "GOING" }),
-                      });
-                      loadAll();
-                    }}
-                    className="btn-secondary text-xs"
-                  >
-                    RSVP Going ({ev.going_count})
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await apiFetch(`/families/${familyId}/events/${ev.id}/rsvp`, {
+                          method: "POST",
+                          body: JSON.stringify({ response: "GOING" }),
+                        });
+                        loadAll();
+                      }}
+                      className="btn-secondary text-xs"
+                    >
+                      RSVP Going ({ev.going_count})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        if (!confirm("Delete this event?")) return;
+                        try {
+                          await apiFetch(`/families/${familyId}/events/${ev.id}`, { method: "DELETE" });
+                          setNotice("Event removed.");
+                          loadAll();
+                        } catch (err) {
+                          setError(err instanceof ApiError ? err.message : "Could not delete event.");
+                        }
+                      }}
+                      className="rounded-lg border border-stone-200 px-2.5 py-2 text-xs text-rose-700 hover:bg-rose-50"
+                    >
+                      Delete
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>

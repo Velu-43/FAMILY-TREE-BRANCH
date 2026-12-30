@@ -4,6 +4,17 @@ All notable changes to **FAMILY TREE BRANCH** will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Semantic Versioning.
 
+## [1.2.0-content-crud-branch-trash] - 2026-12-30
+
+### Added
+- Added `FamilyStoryDetailView` & `FamilyEventDetailView` (`GET/PATCH/DELETE` soft-delete with author/admin permission checks and audit logging) + delete buttons in Family Dashboard Stories & Events tabs.
+- Added recoverable deleted-members trash endpoints (`GET /families/{id}/members/trash`, `POST /families/{id}/members/{member_id}/restore`) + **Deleted Members Trash** panel in `FamilyAdminExtras.tsx`.
+- Added **Branch filter dropdown** alongside name, Living/Deceased, and Birth Decade filters on the Members tab.
+- Added `backend/tests/test_content_and_trash.py` covering story/event edit & soft-delete, cross-family isolation, and member soft-delete → trash → restore.
+
+### Verified
+- `scripts\check-all.ps1`: `0 issues`, `No changes detected`, **`14 passed in 2.67s`**, `ruff: All checks passed!`, `tsc: 0 errors`, `next build: 16/16 routes compiled in 4.3s`.
+
 ## [1.1.0-csv-evidence-and-filters] - 2026-12-30
 
 ### Added

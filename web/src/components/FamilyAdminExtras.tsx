@@ -37,11 +37,18 @@ interface VerificationRow {
   created_at: string;
 }
 
+interface DeletedMemberRow {
+  id: string;
+  display_name: string;
+  deleted_at: string | null;
+}
+
 export function FamilyAdminExtras({ familyId }: { familyId: string }) {
   const [branches, setBranches] = useState<Branch[]>([]);
   const [memberships, setMemberships] = useState<MembershipRow[]>([]);
   const [audits, setAudits] = useState<AuditRow[]>([]);
   const [verifications, setVerifications] = useState<VerificationRow[]>([]);
+  const [trash, setTrash] = useState<DeletedMemberRow[]>([]);
   const [branchName, setBranchName] = useState("");
   const [branchColor, setBranchColor] = useState("emerald");
   const [notice, setNotice] = useState("");
@@ -65,6 +72,12 @@ export function FamilyAdminExtras({ familyId }: { familyId: string }) {
       setAudits(Array.isArray(al) ? al : al.results || []);
     } catch {
       // Only owners/admins/branch-admins can view audit logs
+    }
+    try {
+      const tr = await apiFetch<{ results?: DeletedMemberRow[] }>(`/families/${familyId}/members/trash`);
+      setTrash(tr.results || []);
+    } catch {
+      // Only admins can view deleted members
     }
   }, [familyId]);
 
@@ -231,6 +244,42 @@ export function FamilyAdminExtras({ familyId }: { familyId: string }) {
                     </>
                   )}
                 </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Recoverable 30-Day Trash */}
+      <section className="card space-y-3 p-6 lg:col-span-2">
+        <h2 className="font-bold text-stone-900">Deleted Members Trash (Recoverable)</h2>
+        {trash.length === 0 ? (
+          <p className="text-xs text-stone-400">Trash is empty.</p>
+        ) : (
+          <div className="divide-y divide-stone-100">
+            {trash.map((m) => (
+              <div key={m.id} className="flex items-center justify-between py-2.5 text-xs">
+                <div>
+                  <p className="font-semibold text-stone-900">{m.display_name}</p>
+                  <p className="text-stone-500">
+                    Deleted {m.deleted_at ? new Date(m.deleted_at).toLocaleString() : "recently"}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      await apiFetch(`/families/${familyId}/members/${m.id}/restore`, { method: "POST" });
+                      setNotice(`Restored ${m.display_name}.`);
+                      load();
+                    } catch (err) {
+                      setError(err instanceof ApiError ? err.message : "Could not restore member.");
+                    }
+                  }}
+                  className="btn-secondary px-3 py-1 text-xs"
+                >
+                  Restore
+                </button>
               </div>
             ))}
           </div>
