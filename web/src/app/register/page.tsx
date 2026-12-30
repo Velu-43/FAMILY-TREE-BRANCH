@@ -54,7 +54,7 @@ export default function RegisterPage() {
   return (
     <div className="grid min-h-screen bg-[#F7F0E3] text-[#292D29] lg:grid-cols-2">
       {/* Left Heritage Panel */}
-      <aside className="hidden flex-col justify-between bg-[#183B2D] p-12 text-[#F7F0E3] lg:flex">
+      <aside className="hidden flex-col justify-between bg-[#183B2D] p-10 text-[#F7F0E3] lg:sticky lg:top-0 lg:flex lg:h-screen lg:overflow-hidden">
         <Link href="/" className="flex items-center gap-3">
           <RootsLogoMark className="h-10 w-10" />
           <div>
@@ -64,10 +64,10 @@ export default function RegisterPage() {
             </p>
           </div>
         </Link>
-        <div className="mx-auto w-full max-w-sm">
+        <div className="mx-auto w-full max-w-xs">
           <GoldenHeritageTreeSvg />
         </div>
-        <p className="text-xs leading-relaxed text-[#A4A88B]">
+        <p className="pl-10 text-xs leading-relaxed text-[#A4A88B]">
           Living relatives and minors are protected privately by default, aligned with the India DPDP Act 2023.
         </p>
       </aside>
